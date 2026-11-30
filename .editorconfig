@@ -26,19 +26,47 @@ max_line_length = off
 
 # --- repo-specific sections below ---
 
-# Pins what `dotnet format --verify-no-changes --severity warn` (ci.yml) enforces.
-#
-# Without this file dotnet format falls back to the SDK's built-in defaults, which move
-# with the Roslyn inside whatever SDK the runner image happens to ship - so CI could go
-# red on code nobody touched, with no diff in this repo to explain it. global.json pins
-# the SDK; this pins the rule set that SDK applies.
-#
-# Deliberately no `dotnet_diagnostic.*.severity` / style severities: the settings below
-# describe what the code already is, so the gate stays a formatting check rather than a
-# lint that has to be argued with. Add a severity here only together with the pass that
-# makes the tree satisfy it.
-[*.{cs,xaml}]
-# Matches the tree as it stands: file-scoped namespaces, no BOM, LF, final newline.
-# Verified across every tracked .cs/.xaml at the time of the .NET 10 upgrade.
+[*.cs]
+# --- style ---
+csharp_using_directive_placement = outside_namespace:warning
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_style_var_for_built_in_types = false:silent
+csharp_prefer_braces = true:warning
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
+dotnet_style_readonly_field = true:warning
+
+# --- naming ---
+# Order matters: rules are matched top-down and the first hit wins. The static-readonly
+# rule therefore has to come first, or the instance-field rule below claims those too and
+# demands an underscore on what is effectively a constant.
+dotnet_naming_rule.private_const_pascal.severity = warning
+dotnet_naming_rule.private_const_pascal.symbols = private_const_fields
+dotnet_naming_rule.private_const_pascal.style = pascal
+dotnet_naming_symbols.private_const_fields.applicable_kinds = field
+dotnet_naming_symbols.private_const_fields.applicable_accessibilities = private
+dotnet_naming_symbols.private_const_fields.required_modifiers = const
+
+dotnet_naming_rule.private_static_readonly_pascal.severity = warning
+dotnet_naming_rule.private_static_readonly_pascal.symbols = private_static_readonly_fields
+dotnet_naming_rule.private_static_readonly_pascal.style = pascal
+dotnet_naming_symbols.private_static_readonly_fields.applicable_kinds = field
+dotnet_naming_symbols.private_static_readonly_fields.applicable_accessibilities = private
+dotnet_naming_symbols.private_static_readonly_fields.required_modifiers = static,readonly
+dotnet_naming_style.pascal.capitalization = pascal_case
+
+dotnet_naming_rule.private_fields_underscore.severity = warning
+dotnet_naming_rule.private_fields_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore.style = underscore_camel
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_style.underscore_camel.required_prefix = _
+dotnet_naming_style.underscore_camel.capitalization = camel_case
+
+# CA1305: format and parse with an explicit culture (IFormatProvider).
+dotnet_diagnostic.CA1305.severity = warning
+
+[*.xaml]
+# The XAML is indented with 4 spaces, like the C#.
 indent_size = 4
-csharp_style_namespace_declarations = file_scoped
