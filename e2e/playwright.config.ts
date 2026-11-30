@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test';
 
 /* The e2e suite of the website (web/site, served as pawse.at). Run it through
  * scripts/e2e.sh, which serves web/site and sets E2E_BASE_URL - and on Windows
@@ -19,4 +19,4 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-})
+});

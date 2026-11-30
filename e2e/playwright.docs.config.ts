@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test';
 
 /* The docs tour of the website (web/site, served as pawse.at): screenshots for
  * docs/screenshots/site-*.png, and a render check of each page it visits.
@@ -26,4 +26,4 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     trace: 'off',
   },
-})
+});
