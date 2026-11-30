@@ -12,7 +12,7 @@ Audience: anyone running Pawse on Windows.
 ## Installing Pawse
 
 Which file to download, and what each build needs, is in the README:
-[Install](../README.md#install). If you're not sure, take `Pawse-Setup-<version>-full.exe`.
+[Quick start](../README.md#quick-start). If you're not sure, take `Pawse-Setup-<version>-full.exe`.
 
 **With the installer:**
 

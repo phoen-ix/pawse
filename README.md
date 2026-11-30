@@ -13,7 +13,7 @@ Step by step: [user guide](docs/manual.md) · every window in the [screenshot ga
 
 A native Windows app (C# / .NET 11, WPF + a WinForms tray).
 
-## Install
+## Quick start
 
 Two ways to install, both from the [latest release](https://github.com/phoen-ix/pawse/releases)
 (or via [pawse.at](https://www.pawse.at)):
