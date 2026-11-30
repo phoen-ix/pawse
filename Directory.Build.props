@@ -2,4 +2,17 @@
 
   <Import Project="$(MSBuildThisFileDirectory)Directory.Build.Common.props" />
 
+  <PropertyGroup>
+    <!-- Placeholder only: CI injects the real version via -p:Version (release.yml).
+         Local builds show an obviously-dev v0.0.0 instead of a stale-looking number.
+         The app reads it back with Assembly.GetName().Version (App.xaml.cs). -->
+    <Version>0.0.0-dev</Version>
+
+    <Product>Pawse</Product>
+    <Description>A cat-proof keyboard lock for Windows.</Description>
+    <Company>phoen-ix</Company>
+    <Authors>phoen-ix</Authors>
+    <Copyright>Copyright (c) 2026 phoen-ix</Copyright>
+  </PropertyGroup>
+
 </Project>

@@ -7,10 +7,6 @@
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>Pawse</RootNamespace>
     <AssemblyName>Pawse</AssemblyName>
-    <Product>Pawse</Product>
-    <!-- Placeholder only: CI injects the real version via -p:Version (release.yml).
-         Local builds show an obviously-dev v0.0.0 instead of a stale-looking number. -->
-    <Version>0.0.0-dev</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- Embed the same paw icon the installer uses, so Pawse.exe (and its WPF
          windows / taskbar) show it instead of a generic exe icon. -->
