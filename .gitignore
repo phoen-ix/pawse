@@ -16,3 +16,13 @@ dist/
 # Installer output moved to the repo root (release.yml does this on the runner; a local
 # packaging/build.* run is covered by packaging/.gitignore)
 Pawse-Setup-*.exe
+
+# Secrets, envs, test and coverage output (fleet STANDARDS.md)
+.env
+.venv/
+__pycache__/
+.coverage
+htmlcov/
+coverage/
+test-results/
+playwright-report/
