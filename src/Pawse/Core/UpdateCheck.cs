@@ -204,21 +204,54 @@ public static class UpdateCheck
     /// <param name="requestUrl">What was requested, to resolve a relative Location against.</param>
     internal static string? VersionFromTagUrl(string? location, string requestUrl = ReleasesUrl)
     {
-        if (string.IsNullOrWhiteSpace(location)) return null;
-        if (!Uri.TryCreate(requestUrl, UriKind.Absolute, out var baseUri)) return null;
-        if (!Uri.TryCreate(baseUri, location, out var uri)) return null;
-        if (uri.Scheme != Uri.UriSchemeHttps) return null;
-        if (!string.Equals(uri.Host, GitHubHost, StringComparison.OrdinalIgnoreCase)) return null;
+        if (string.IsNullOrWhiteSpace(location))
+        {
+            return null;
+        }
+
+        if (!Uri.TryCreate(requestUrl, UriKind.Absolute, out var baseUri))
+        {
+            return null;
+        }
+
+        if (!Uri.TryCreate(baseUri, location, out var uri))
+        {
+            return null;
+        }
+
+        if (uri.Scheme != Uri.UriSchemeHttps)
+        {
+            return null;
+        }
+
+        if (!string.Equals(uri.Host, GitHubHost, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
 
         // /{owner}/{repo}/releases/tag/{tag} - anything shorter or shaped differently
         // (/login, /{owner}/{repo}/releases with no tag) is not an answer.
         var parts = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length != 5) return null;
-        if (!parts[2].Equals("releases", StringComparison.OrdinalIgnoreCase)) return null;
-        if (!parts[3].Equals("tag", StringComparison.OrdinalIgnoreCase)) return null;
+        if (parts.Length != 5)
+        {
+            return null;
+        }
+
+        if (!parts[2].Equals("releases", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        if (!parts[3].Equals("tag", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
 
         var tag = Uri.UnescapeDataString(parts[4]);
-        if (!TryParseVersion(tag, out var version)) return null;
+        if (!TryParseVersion(tag, out var version))
+        {
+            return null;
+        }
         // A two-component tag (v0.8) would make ToString(3) throw.
         return version.Build < 0 ? null : version.ToString(3);
     }
@@ -232,21 +265,38 @@ public static class UpdateCheck
     /// </summary>
     internal static string? Sha256From(string? sumsText, string fileName)
     {
-        if (string.IsNullOrEmpty(sumsText)) return null;
+        if (string.IsNullOrEmpty(sumsText))
+        {
+            return null;
+        }
+
         string? found = null;
         foreach (var raw in sumsText.Split('\n'))
         {
             var line = raw.Trim();
-            if (line.Length == 0 || line[0] == '#') continue;
+            if (line.Length == 0 || line[0] == '#')
+            {
+                continue;
+            }
 
             int split = line.IndexOf(' ');
-            if (split != 64) continue;                       // the hash is the first field
+            if (split != 64)
+            {
+                continue;                       // the hash is the first field
+            }
+
             var hash = line[..split];
-            if (!IsSha256(hash)) continue;
+            if (!IsSha256(hash))
+            {
+                continue;
+            }
 
             // "  name" (text mode) or " *name" (binary mode) - both are sha256sum output.
             var name = line[split..].TrimStart(' ', '*');
-            if (!name.Equals(fileName, StringComparison.OrdinalIgnoreCase)) continue;
+            if (!name.Equals(fileName, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
 
             hash = hash.ToLowerInvariant();
             if (found is not null && found != hash)
@@ -292,9 +342,16 @@ public static class UpdateCheck
     internal static bool NeedsSums(string current, InstallKind kind, string? githubVersion, UpdateInfo? feed)
     {
         var version = githubVersion ?? feed?.Version;
-        if (version is null || !IsNewer(current, version)) return false;
-        if (feed is not null && SameVersion(feed.Version, version) && FeedAssetFor(feed, kind) is not null)
+        if (version is null || !IsNewer(current, version))
+        {
             return false;
+        }
+
+        if (feed is not null && SameVersion(feed.Version, version) && FeedAssetFor(feed, kind) is not null)
+        {
+            return false;
+        }
+
         return true;
     }
 
@@ -314,15 +371,19 @@ public static class UpdateCheck
         // that was deliberately yanked from GitHub but is still named by a stale feed.
         var version = githubVersion ?? feed?.Version;
         if (version is null)
+        {
             return new(UpdateVerdict.Unknown, null, ReleasesUrl, null, null, kind,
                        ChecksumSource.None, true, error ?? "The update check failed.");
+        }
 
         var notes = githubVersion is not null ? NotesUrlFor(version) : feed!.NotesUrl;
         bool allowsAuto = feed?.AllowsAuto ?? true;
 
         if (!IsNewer(current, version))
+        {
             return new(UpdateVerdict.UpToDate, version, notes, null, null, kind,
                        ChecksumSource.None, allowsAuto, null);
+        }
 
         var name = AssetName(kind, version);
         var url = AssetUrl(version, name);
@@ -335,14 +396,19 @@ public static class UpdateCheck
             && FeedAssetFor(feed, kind) is { } feedAsset)
         {
             if (!string.Equals(feedAsset.Url, url, StringComparison.OrdinalIgnoreCase))
+            {
                 Log.Warn($"update: the feed names {feedAsset.Url} for {name}; downloading {url} instead");
+            }
+
             return new(UpdateVerdict.Installable, version, notes, new UpdateAsset(url, feedAsset.Sha256),
                        name, kind, ChecksumSource.Feed, allowsAuto, null);
         }
 
         if (Sha256From(sumsText, name) is { } sha)
+        {
             return new(UpdateVerdict.Installable, version, notes, new UpdateAsset(url, sha), name, kind,
                        ChecksumSource.GitHubSums, allowsAuto, null);
+        }
 
         // Newer, but nothing verifiable - say so rather than downloading on trust. The error,
         // when there is one, says WHY (pawse.at unreachable, SHA256SUMS.txt not fetched): that
@@ -376,17 +442,27 @@ public static class UpdateCheck
                 CommentHandling = JsonCommentHandling.Skip,
             });
             var root = doc.RootElement;
-            if (root.ValueKind != JsonValueKind.Object) return null;
+            if (root.ValueKind != JsonValueKind.Object)
+            {
+                return null;
+            }
 
             // Normalised to the three-part form everything else uses (tags, App.Version, asset
             // names): TryParseVersion tolerates a "v" and whitespace, and passing the raw string
             // on would build asset URLs with the "v" in twice.
             var version = Text(root, "version");
-            if (!TryParseVersion(version, out var parsedVersion) || parsedVersion.Build < 0) return null;
+            if (!TryParseVersion(version, out var parsedVersion) || parsedVersion.Build < 0)
+            {
+                return null;
+            }
+
             version = parsedVersion.ToString(3);
 
             var notes = Text(root, "notes");
-            if (!IsHttpsUrl(notes)) notes = ReleasesUrl;
+            if (!IsHttpsUrl(notes))
+            {
+                notes = ReleasesUrl;
+            }
 
             UpdateAsset? full = null, min = null;
             if (root.TryGetProperty("installers", out var installers) && installers.ValueKind == JsonValueKind.Object)
@@ -466,13 +542,27 @@ public static class UpdateCheck
             {
                 using var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct)
                     .ConfigureAwait(false);
-                if ((int)response.StatusCode is < 300 or > 399) break;
+                if ((int)response.StatusCode is < 300 or > 399)
+                {
+                    break;
+                }
 
                 var location = response.Headers.Location?.OriginalString;
-                if (string.IsNullOrEmpty(location)) break;
+                if (string.IsNullOrEmpty(location))
+                {
+                    break;
+                }
 
-                if (VersionFromTagUrl(location, url) is { } version) return version;
-                if (!Uri.TryCreate(new Uri(url), location, out var next)) break;
+                if (VersionFromTagUrl(location, url) is { } version)
+                {
+                    return version;
+                }
+
+                if (!Uri.TryCreate(new Uri(url), location, out var next))
+                {
+                    break;
+                }
+
                 url = next.AbsoluteUri;
             }
             Log.Warn("update: github did not redirect to a release tag");
@@ -518,9 +608,16 @@ public static class UpdateCheck
         {
             onAttempt?.Report(attempt);
             plan = await CheckOnceAsync(current, kind, ct).ConfigureAwait(false);
-            if (plan.Verdict != UpdateVerdict.Unknown) return plan;
+            if (plan.Verdict != UpdateVerdict.Unknown)
+            {
+                return plan;
+            }
 
-            if (ct.IsCancellationRequested || !ShouldRetryCheck(attempt, started.Elapsed)) break;
+            if (ct.IsCancellationRequested || !ShouldRetryCheck(attempt, started.Elapsed))
+            {
+                break;
+            }
+
             Log.Info($"update check: attempt {attempt} reached nobody, trying again");
             try { await Task.Delay(CheckRetryGap, ct).ConfigureAwait(false); }
             catch (OperationCanceledException) { break; }
@@ -541,16 +638,20 @@ public static class UpdateCheck
         // so there is no reason to ask pawse.at anything. The overwhelmingly common check
         // therefore touches exactly one host.
         if (githubVersion is not null && !IsNewer(current, githubVersion))
+        {
             return Plan(current, kind, githubVersion, null, null, null);
+        }
 
         // Past here there is either an update or no answer, and both want the feed - it
         // carries the checksum from the other host, the only kind an unattended install acts on.
         var feed = await FetchAsync(ct).ConfigureAwait(false);
         if (githubVersion is null && feed.Info is null)
+        {
             // Both were tried and both failed, so name both: reporting only the feed's error
             // points at pawse.at when github.com was asked first and is just as unreachable.
             return Plan(current, kind, null, null, null,
                         "Pawse could not reach github.com or pawse.at.");
+        }
 
         string? sums = null;
         string? error = feed.Error;
@@ -559,7 +660,10 @@ public static class UpdateCheck
             var version = githubVersion ?? feed.Info!.Version;
             Log.Info($"update: the feed cannot vouch for {version}, asking the release's SHA256SUMS.txt");
             sums = await FetchSumsAsync(version, ct).ConfigureAwait(false);
-            if (sums is null) error ??= "The release's SHA256SUMS.txt could not be fetched.";
+            if (sums is null)
+            {
+                error ??= "The release's SHA256SUMS.txt could not be fetched.";
+            }
         }
         return Plan(current, kind, githubVersion, feed.Info, sums, error);
     }
@@ -623,8 +727,16 @@ public static class UpdateCheck
     /// update by itself - see <see cref="LocalObstacle"/>. Null when nothing does.</summary>
     public static LocalObstacle? LocalInstallObstacle(InstallKind kind)
     {
-        if (IsInstalled(kind) && DetectScope() == InstallScope.PerMachine) return LocalObstacle.PerMachine;
-        if (!SelfReplace.CanWriteTo(Log.ExeDir())) return LocalObstacle.FolderNotWritable;
+        if (IsInstalled(kind) && DetectScope() == InstallScope.PerMachine)
+        {
+            return LocalObstacle.PerMachine;
+        }
+
+        if (!SelfReplace.CanWriteTo(Log.ExeDir()))
+        {
+            return LocalObstacle.FolderNotWritable;
+        }
+
         return null;
     }
 
@@ -672,7 +784,9 @@ public static class UpdateCheck
             string actual;
             using (var source = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false))
             using (var file = File.Create(path))
+            {
                 actual = await CopyAndHashAsync(source, file, token).ConfigureAwait(false);
+            }
 
             if (!string.Equals(actual, asset.Sha256, StringComparison.OrdinalIgnoreCase))
             {
@@ -686,7 +800,11 @@ public static class UpdateCheck
         catch (Exception ex)
         {
             Log.Error("update download", ex);
-            if (dir is not null) TryDeleteDir(dir);
+            if (dir is not null)
+            {
+                TryDeleteDir(dir);
+            }
+
             return null;
         }
     }
@@ -720,7 +838,9 @@ public static class UpdateCheck
             try
             {
                 foreach (var dir in Directory.EnumerateDirectories(root, DownloadDirPrefix + "*"))
+                {
                     clean &= TryDeleteDir(dir);
+                }
             }
             catch { /* folder unreadable - nothing to sweep there */ }
         }
@@ -741,12 +861,19 @@ public static class UpdateCheck
     private static UpdateAsset? ReadAsset(JsonElement installers, string name)
     {
         if (!installers.TryGetProperty(name, out var asset) || asset.ValueKind != JsonValueKind.Object)
+        {
             return null;
+        }
+
         var url = Text(asset, "url");
         var sha = Text(asset, "sha256");
         // https only, and a real SHA-256: without both there is nothing to verify a
         // download against, and an unverifiable installer must never be run.
-        if (!IsHttpsUrl(url) || !IsSha256(sha)) return null;
+        if (!IsHttpsUrl(url) || !IsSha256(sha))
+        {
+            return null;
+        }
+
         return new UpdateAsset(url!, sha!.ToLowerInvariant());
     }
 
@@ -760,19 +887,41 @@ public static class UpdateCheck
 
     private static bool IsSha256(string? hex)
     {
-        if (hex is not { Length: 64 }) return false;
+        if (hex is not { Length: 64 })
+        {
+            return false;
+        }
+
         foreach (char c in hex)
-            if (!Uri.IsHexDigit(c)) return false;
+        {
+            if (!Uri.IsHexDigit(c))
+            {
+                return false;
+            }
+        }
+
         return true;
     }
 
     private static bool TryParseVersion(string? text, out Version version)
     {
         version = new Version(0, 0, 0);
-        if (string.IsNullOrWhiteSpace(text)) return false;
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return false;
+        }
+
         var trimmed = text.Trim();
-        if (trimmed.StartsWith("v", StringComparison.OrdinalIgnoreCase)) trimmed = trimmed[1..];
-        if (!Version.TryParse(trimmed, out var parsed)) return false;
+        if (trimmed.StartsWith("v", StringComparison.OrdinalIgnoreCase))
+        {
+            trimmed = trimmed[1..];
+        }
+
+        if (!Version.TryParse(trimmed, out var parsed))
+        {
+            return false;
+        }
+
         version = parsed;
         return true;
     }
@@ -791,7 +940,11 @@ public static class UpdateCheck
     {
         try
         {
-            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+            if (Directory.Exists(dir))
+            {
+                Directory.Delete(dir, recursive: true);
+            }
+
             return true;
         }
         catch { return false; }

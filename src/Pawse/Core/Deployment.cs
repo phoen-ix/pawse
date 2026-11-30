@@ -79,9 +79,15 @@ public static class Deployment
     internal static InstallScope ScopeOf(string exeDir, string? hkcuLocation, string? hklmLocation)
     {
         if (!string.IsNullOrWhiteSpace(hkcuLocation) && SameFolder(hkcuLocation, exeDir))
+        {
             return InstallScope.PerUser;
+        }
+
         if (!string.IsNullOrWhiteSpace(hklmLocation) && SameFolder(hklmLocation, exeDir))
+        {
             return InstallScope.PerMachine;
+        }
+
         return InstallScope.None;
     }
 
@@ -123,7 +129,10 @@ public static class Deployment
         try
         {
             using var key = root.OpenSubKey(UninstallKey);
-            if (key?.GetValue(name) is string value && value.Length > 0) return value;
+            if (key?.GetValue(name) is string value && value.Length > 0)
+            {
+                return value;
+            }
         }
         catch { /* an unreadable key just means "not installed here" */ }
         return null;

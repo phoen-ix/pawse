@@ -145,7 +145,7 @@ public sealed class OverlayE2ETests
     [InlineData(true)]
     public void Holding_the_button_or_the_paw_unlocks(bool paw) => OnSta(() =>
     {
-        var w = Popup(Cfg(c => { if (paw) c.Overlay.StyleValue = Config.OverlayStyle.Paw; }));
+        var w = Popup(Cfg(c => { if (paw) { c.Overlay.StyleValue = Config.OverlayStyle.Paw; } }));
         int unlocks = 0;
         w.UnlockByHold += () => unlocks++;
         MouseDown(paw ? w.PawButton : w.HoldButton);

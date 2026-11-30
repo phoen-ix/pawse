@@ -45,12 +45,18 @@ public sealed class RecorderE2ETests
 
     private static void Press(Action<int, bool> sink, params int[] vks)
     {
-        foreach (int vk in vks) sink(vk, true);
+        foreach (int vk in vks)
+        {
+            sink(vk, true);
+        }
     }
 
     private static void Release(Action<int, bool> sink, params int[] vks)
     {
-        foreach (int vk in vks) sink(vk, false);
+        foreach (int vk in vks)
+        {
+            sink(vk, false);
+        }
     }
 
     [Fact]

@@ -74,7 +74,11 @@ public sealed class TrayE2ETests
         var items = h.Menu.Items.OfType<ToolStripMenuItem>().Select(i => i.Text).ToList();
         var expected = new List<string?> { "Lock now", "Settings…", "Open config file" };
         // Only offered when this process is not elevated already (CI runners are).
-        if (!Elevation.IsElevated()) expected.Add("Restart as administrator");
+        if (!Elevation.IsElevated())
+        {
+            expected.Add("Restart as administrator");
+        }
+
         expected.Add("Quit");
         Assert.Equal(expected, items);
         Assert.Equal("Pawse - unlocked", h.Icon.Text);

@@ -102,7 +102,10 @@ public class WorkstationLockTraceTests : RegistryRootTest
     [Fact]
     public void A_key_that_was_already_there_stays_with_its_other_values()
     {
-        using (var key = Root.CreateSubKey(PolicyKey)) key.SetValue("SomethingElse", 7);
+        using (var key = Root.CreateSubKey(PolicyKey))
+        {
+            key.SetValue("SomethingElse", 7);
+        }
 
         Assert.True(WorkstationLock.Suppress(Root));
         Assert.True(WorkstationLock.Restore(Root));
@@ -116,7 +119,10 @@ public class WorkstationLockTraceTests : RegistryRootTest
     [Fact]
     public void A_value_that_was_there_before_is_put_back()
     {
-        using (var key = Root.CreateSubKey(PolicyKey)) key.SetValue("DisableLockWorkstation", 0, RegistryValueKind.DWord);
+        using (var key = Root.CreateSubKey(PolicyKey))
+        {
+            key.SetValue("DisableLockWorkstation", 0, RegistryValueKind.DWord);
+        }
 
         Assert.True(WorkstationLock.Suppress(Root));
         Assert.True(WorkstationLock.Restore(Root));
@@ -134,7 +140,10 @@ public class WorkstationLockTraceTests : RegistryRootTest
     [Fact]
     public void Its_own_key_stays_while_another_marker_is_owed()
     {
-        using (var own = Root.CreateSubKey(WorkstationLock.OwnerKey)) own.SetValue("WekfLeftOn", 1, RegistryValueKind.DWord);
+        using (var own = Root.CreateSubKey(WorkstationLock.OwnerKey))
+        {
+            own.SetValue("WekfLeftOn", 1, RegistryValueKind.DWord);
+        }
 
         Assert.True(WorkstationLock.Suppress(Root));
         Assert.True(WorkstationLock.Restore(Root));

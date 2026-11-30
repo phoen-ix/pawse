@@ -120,7 +120,11 @@ public partial class SettingsWindow : Window
     /// end up next to an installed copy, which honours them.</summary>
     private void ApplyDeploymentMode()
     {
-        if (!Deployment.IsPortable) return;
+        if (!Deployment.IsPortable)
+        {
+            return;
+        }
+
         ChkAutostart.IsEnabled = false;
         ChkWinLock.IsEnabled = false;
         ChkLaunchMedia.IsEnabled = false;
@@ -205,7 +209,10 @@ public partial class SettingsWindow : Window
         CmbDisplayMode.SelectedIndex = _cfg.Overlay.AllDisplays ? 0 : 1;
         PnlDisplays.IsEnabled = !_cfg.Overlay.AllDisplays;
         foreach (var box in _displayBoxes)
+        {
             box.IsChecked = _configuredDisplays.Contains((int)box.Tag!);
+        }
+
         _displayModeAtLoad = CmbDisplayMode.SelectedIndex;
         _tickedAtLoad = TickedDisplays();
         SldOpacity.Value = Math.Clamp(_cfg.Overlay.Opacity, Config.OverlayCfg.MinOpacity, 1.0);
@@ -302,7 +309,11 @@ public partial class SettingsWindow : Window
         // switching the popup off while every display happened to be ticked answered with a
         // message box about display selection, which is not what the user just asked about.
         // Re-enabling it runs the corrections then, which is when they mean something.
-        if (!_cfg.Overlay.Enabled || _cfg.Overlay.AllDisplays) return;
+        if (!_cfg.Overlay.Enabled || _cfg.Overlay.AllDisplays)
+        {
+            return;
+        }
+
         int attached = _displayBoxes.Count;
 
         // Nothing ticked - "show the popup, nowhere" is not a state worth keeping.
@@ -327,7 +338,11 @@ public partial class SettingsWindow : Window
             // not answer with a dialog about displays.
             bool touched = CmbDisplayMode.SelectedIndex != _displayModeAtLoad
                            || !TickedDisplays().SequenceEqual(_tickedAtLoad);
-            if (!touched) return;
+            if (!touched)
+            {
+                return;
+            }
+
             MessageBox.Show(this,
                 "Every display was selected, so the lock popup is set to \"All displays\".\n\n"
                     + "It will follow any monitor you plug in or unplug from now on.",
@@ -340,7 +355,11 @@ public partial class SettingsWindow : Window
     /// and these two are the only things that should ever reach it.</summary>
     private void OnOpenLink(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
     {
-        if (e.Uri.Scheme == Uri.UriSchemeHttps) ShellOpen.Open(e.Uri.AbsoluteUri, "link");
+        if (e.Uri.Scheme == Uri.UriSchemeHttps)
+        {
+            ShellOpen.Open(e.Uri.AbsoluteUri, "link");
+        }
+
         e.Handled = true;
     }
 
@@ -377,7 +396,11 @@ public partial class SettingsWindow : Window
             return;
         }
         var chord = _recordChord(this);
-        if (chord is null || chord.Count == 0) return;   // cancelled, or a rejected key
+        if (chord is null || chord.Count == 0)
+        {
+            return;   // cancelled, or a rejected key
+        }
+
         box.Chord = chord;
         UpdateWarnings();
     }
@@ -388,7 +411,10 @@ public partial class SettingsWindow : Window
     private static void OnPasteDigitsOnly(object sender, DataObjectPastingEventArgs e)
     {
         var text = e.DataObject.GetData(System.Windows.DataFormats.UnicodeText) as string;
-        if (string.IsNullOrEmpty(text) || !text.All(char.IsAsciiDigit)) e.CancelCommand();
+        if (string.IsNullOrEmpty(text) || !text.All(char.IsAsciiDigit))
+        {
+            e.CancelCommand();
+        }
     }
 
     /// <summary>Say the range while the user is typing. ParseInt still clamps on save - this
@@ -471,7 +497,10 @@ public partial class SettingsWindow : Window
         TxtTimerSeconds.IsEnabled = !locked;
         // An unlock clears a stale "Unlock Pawse first to record a shortcut." that a click on
         // a chord box left behind; UpdateWarnings re-derives both labels from the real values.
-        if (!locked) UpdateWarnings();
+        if (!locked)
+        {
+            UpdateWarnings();
+        }
     }
 
     private void OnBannerUnlock(object sender, RoutedEventArgs e) => UnlockRequested?.Invoke();
@@ -492,7 +521,10 @@ public partial class SettingsWindow : Window
     private static int ParseInt(string? text, int fallback, int min, int max)
     {
         if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int v))
+        {
             return Math.Clamp(v, min, max);
+        }
+
         return fallback;
     }
 }

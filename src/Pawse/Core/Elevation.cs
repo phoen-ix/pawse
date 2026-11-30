@@ -42,7 +42,9 @@ public static class Elevation
             using var id = WindowsIdentity.GetCurrent();
             if (NativeMethods.GetTokenInformation(id.Token, NativeMethods.TokenElevationType,
                     out int type, sizeof(int), out _))
+            {
                 return type == NativeMethods.TokenElevationTypeLimited;
+            }
         }
         catch { /* fall through */ }
         return false;
@@ -64,7 +66,10 @@ public static class Elevation
         // WindowsApps it would not be the package at all.
         var alias = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                                  "Microsoft", "WindowsApps", "pawse.exe");
-        if (File.Exists(alias)) exe = alias;
+        if (File.Exists(alias))
+        {
+            exe = alias;
+        }
 #endif
         try
         {

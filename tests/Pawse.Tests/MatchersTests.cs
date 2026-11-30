@@ -114,7 +114,11 @@ public class LockphraseMatcherTests
     private static bool Type(LockphraseMatcher m, string input)
     {
         bool fired = false;
-        foreach (char c in input) fired |= m.Feed(c);
+        foreach (char c in input)
+        {
+            fired |= m.Feed(c);
+        }
+
         return fired;
     }
 

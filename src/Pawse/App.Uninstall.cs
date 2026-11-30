@@ -7,7 +7,11 @@ public partial class App
 {
     partial void RunUninstallCleanup(string[] args, ref bool handled)
     {
-        if (!args.Contains(UninstallCleanup.Arg)) return;
+        if (!args.Contains(UninstallCleanup.Arg))
+        {
+            return;
+        }
+
         handled = true;
         Shutdown(UninstallCleanup.Run(allUsers: args.Contains(UninstallCleanup.AllUsersArg)));
     }

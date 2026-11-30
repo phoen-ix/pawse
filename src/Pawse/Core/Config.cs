@@ -260,8 +260,15 @@ public sealed class Config
         /// </summary>
         public static IReadOnlyList<int> ResolveDisplays(OverlayCfg cfg, int screenCount)
         {
-            if (screenCount <= 0) return Array.Empty<int>();
-            if (cfg.AllDisplays) return Enumerable.Range(0, screenCount).ToList();
+            if (screenCount <= 0)
+            {
+                return Array.Empty<int>();
+            }
+
+            if (cfg.AllDisplays)
+            {
+                return Enumerable.Range(0, screenCount).ToList();
+            }
 
             var chosen = cfg.Displays
                 .Where(i => i >= 0 && i < screenCount)
@@ -415,7 +422,10 @@ public sealed class Config
         // presence dates the file: no build has ever written both, and this clears it, so the
         // key cannot outlive one save. A nulled legacy section is treated like an absent one.
         if (Unlock.Passphrase is { } legacy)
+        {
             Unlock.Lockphrase = legacy;
+        }
+
         Unlock.Passphrase = null;
         Unlock.Lockphrase ??= new();
         Unlock.Lockphrase.Text ??= "";
@@ -440,7 +450,10 @@ public sealed class Config
         // Displays has an initializer of [0], so an absent key leaves a NON-empty list and a
         // count test would silently drop the user's chosen monitor.
         if (Overlay.Monitor is { } monitor && !Overlay.AllDisplays)
+        {
             Overlay.Displays = new List<int> { Math.Max(0, monitor) };
+        }
+
         Overlay.Monitor = null;
         // A hand-edited "Displays": [-1, 2, 2] is valid JSON, so the .bad recovery never fires
         // and a bad value would come back every start. Scrub instead.
@@ -454,7 +467,10 @@ public sealed class Config
         // Guarded on Mode still being at its default: someone who has already chosen a level
         // keeps it, and an AutoCheck of false never turns anything on.
         if (Update.AutoCheck == true && Update.ModeValue == UpdateMode.Manual)
+        {
             Update.ModeValue = UpdateMode.Notify;
+        }
+
         Update.AutoCheck = null;
     }
 
@@ -467,10 +483,26 @@ public sealed class Config
     /// </summary>
     public bool HasUsableUnlock()
     {
-        if (Unlock.Chord.Enabled && Keys.ParseChord(Unlock.Chord.Keys).Count > 0) return true;
-        if (Unlock.Lockphrase.Enabled && Keys.IsTypeableLockphrase(Unlock.Lockphrase.Text)) return true;
-        if (Unlock.MouseHold.Enabled && Overlay.Enabled && !General.BlockMouse) return true;
-        if (Unlock.Timer.Enabled && Unlock.Timer.Seconds > 0) return true;
+        if (Unlock.Chord.Enabled && Keys.ParseChord(Unlock.Chord.Keys).Count > 0)
+        {
+            return true;
+        }
+
+        if (Unlock.Lockphrase.Enabled && Keys.IsTypeableLockphrase(Unlock.Lockphrase.Text))
+        {
+            return true;
+        }
+
+        if (Unlock.MouseHold.Enabled && Overlay.Enabled && !General.BlockMouse)
+        {
+            return true;
+        }
+
+        if (Unlock.Timer.Enabled && Unlock.Timer.Seconds > 0)
+        {
+            return true;
+        }
+
         return false;
     }
 
@@ -483,7 +515,11 @@ public sealed class Config
     public bool EnsureUsableUnlockFallback(out bool reseeded)
     {
         reseeded = false;
-        if (HasUsableUnlock()) return false;
+        if (HasUsableUnlock())
+        {
+            return false;
+        }
+
         Unlock.Chord.Enabled = true;
         if (Keys.ParseChord(Unlock.Chord.Keys).Count == 0)
         {

@@ -85,7 +85,9 @@ internal static class UninstallCleanup
         {
             using var run = userRoot.OpenSubKey(Autostart.RunKey, writable: true);
             if (run?.GetValue(Autostart.ValueName) is string entry && PointsInto(entry, installDir))
+            {
                 run.DeleteValue(Autostart.ValueName, throwOnMissingValue: false);
+            }
         }
         catch { /* unreadable - nothing of ours reachable there */ }
 
@@ -97,7 +99,11 @@ internal static class UninstallCleanup
             catch { /* already gone, or not ours to open */ }
         }
 
-        if (roamingAppData is not null && localTemp is not null) CleanFiles(roamingAppData, localTemp);
+        if (roamingAppData is not null && localTemp is not null)
+        {
+            CleanFiles(roamingAppData, localTemp);
+        }
+
         return filter;
     }
 
@@ -111,7 +117,9 @@ internal static class UninstallCleanup
         try
         {
             foreach (var dir in Directory.EnumerateDirectories(localTemp, "Pawse-update-*"))
+            {
                 TryDeleteDir(dir);
+            }
         }
         catch { /* no temp folder - nothing downloaded there */ }
     }
@@ -123,7 +131,10 @@ internal static class UninstallCleanup
         if (v.StartsWith('"'))
         {
             int end = v.IndexOf('"', 1);
-            if (end > 1) v = v[1..end];
+            if (end > 1)
+            {
+                v = v[1..end];
+            }
         }
         try { return Deployment.SameFolder(Path.GetDirectoryName(v) ?? "", installDir); }
         catch { return false; }
@@ -131,7 +142,13 @@ internal static class UninstallCleanup
 
     private static void TryDeleteDir(string dir)
     {
-        try { if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true); }
+        try
+        {
+            if (Directory.Exists(dir))
+            {
+                Directory.Delete(dir, recursive: true);
+            }
+        }
         catch { /* in use or not ours to delete - leave it */ }
     }
 
@@ -144,10 +161,16 @@ internal static class UninstallCleanup
             using var list = Registry.LocalMachine.OpenSubKey(ProfileListKey);
             foreach (var sid in list?.GetSubKeyNames() ?? Array.Empty<string>())
             {
-                if (!sid.StartsWith("S-1-5-21-", StringComparison.Ordinal) || sid == exceptSid) continue;
+                if (!sid.StartsWith("S-1-5-21-", StringComparison.Ordinal) || sid == exceptSid)
+                {
+                    continue;
+                }
+
                 using var entry = list!.OpenSubKey(sid);
                 if (entry?.GetValue("ProfileImagePath") is string dir && Directory.Exists(dir))
+                {
                     profiles.Add((sid, dir));
+                }
             }
         }
         catch { /* no profile list readable - only this account gets cleaned */ }
@@ -166,12 +189,23 @@ internal static class UninstallCleanup
         public static UserHive? Open(string sid, string profileDir)
         {
             var loaded = Registry.Users.OpenSubKey(sid, writable: true);
-            if (loaded is not null) return new UserHive(loaded, null);
+            if (loaded is not null)
+            {
+                return new UserHive(loaded, null);
+            }
 
             var dat = Path.Combine(profileDir, "NTUSER.DAT");
-            if (!File.Exists(dat) || !EnablePrivileges()) return null;
+            if (!File.Exists(dat) || !EnablePrivileges())
+            {
+                return null;
+            }
+
             var name = "Pawse-uninstall-" + sid;
-            if (NativeMethods.RegLoadKeyW(NativeMethods.HKEY_USERS, name, dat) != 0) return null;
+            if (NativeMethods.RegLoadKeyW(NativeMethods.HKEY_USERS, name, dat) != 0)
+            {
+                return null;
+            }
+
             var key = Registry.Users.OpenSubKey(name, writable: true);
             if (key is null)
             {
@@ -184,7 +218,10 @@ internal static class UninstallCleanup
         public void Dispose()
         {
             Key.Dispose();
-            if (_mountedAs is not null) _ = NativeMethods.RegUnLoadKeyW(NativeMethods.HKEY_USERS, _mountedAs);
+            if (_mountedAs is not null)
+            {
+                _ = NativeMethods.RegUnLoadKeyW(NativeMethods.HKEY_USERS, _mountedAs);
+            }
         }
 
         private static bool _privileged;
@@ -193,13 +230,21 @@ internal static class UninstallCleanup
         /// administrator's elevated token holds both, disabled until asked for.</summary>
         private static bool EnablePrivileges()
         {
-            if (_privileged) return true;
+            if (_privileged)
+            {
+                return true;
+            }
+
             try
             {
                 using var identity = WindowsIdentity.GetCurrent(TokenAccessLevels.AdjustPrivileges | TokenAccessLevels.Query);
                 foreach (var name in new[] { "SeBackupPrivilege", "SeRestorePrivilege" })
                 {
-                    if (!NativeMethods.LookupPrivilegeValueW(null, name, out var luid)) return false;
+                    if (!NativeMethods.LookupPrivilegeValueW(null, name, out var luid))
+                    {
+                        return false;
+                    }
+
                     var state = new NativeMethods.TOKEN_PRIVILEGES
                     {
                         PrivilegeCount = 1,
@@ -207,7 +252,9 @@ internal static class UninstallCleanup
                         Attributes = NativeMethods.SE_PRIVILEGE_ENABLED,
                     };
                     if (!NativeMethods.AdjustTokenPrivileges(identity.Token, false, ref state, 0, IntPtr.Zero, IntPtr.Zero))
+                    {
                         return false;
+                    }
                 }
                 return _privileged = true;
             }

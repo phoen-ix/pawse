@@ -61,7 +61,10 @@ public partial class ShortcutRecorderWindow : Window
 
     private void HandleKey(int vk, bool isDown)
     {
-        if (_finished || _rejected) return;
+        if (_finished || _rejected)
+        {
+            return;
+        }
 
         int nv = Keys.Normalize(vk);
         // Esc reaches the recorder through the hook, never as a WPF key, so this is where
@@ -84,7 +87,11 @@ public partial class ShortcutRecorderWindow : Window
                 Reject(System.Windows.Input.KeyInterop.KeyFromVirtualKey(nv).ToString());
                 return;
             }
-            if (!_captured.Contains(name)) _captured.Add(name);
+            if (!_captured.Contains(name))
+            {
+                _captured.Add(name);
+            }
+
             LblChord.Text = Keys.ChordToText(_captured);
             return;
         }
@@ -92,7 +99,10 @@ public partial class ShortcutRecorderWindow : Window
         _down.Remove(nv);
         // Commit when every key is back up - the behaviour the user asked for: "closes when he
         // releases all keys again and shows what is actually used".
-        if (_down.Count == 0 && _captured.Count > 0) Finish(commit: true);
+        if (_down.Count == 0 && _captured.Count > 0)
+        {
+            Finish(commit: true);
+        }
     }
 
     /// <summary>Esc arrives through the hook like everything else (see HandleKey), so this is
@@ -101,7 +111,10 @@ public partial class ShortcutRecorderWindow : Window
     {
         base.OnPreviewKeyDown(e);
         e.Handled = true;
-        if (e.Key == System.Windows.Input.Key.Escape) Finish(commit: false);
+        if (e.Key == System.Windows.Input.Key.Escape)
+        {
+            Finish(commit: false);
+        }
     }
 
     private void OnCancel(object sender, RoutedEventArgs e) => Finish(commit: false);
@@ -122,12 +135,20 @@ public partial class ShortcutRecorderWindow : Window
 
     private void Finish(bool commit)
     {
-        if (_finished) return;
+        if (_finished)
+        {
+            return;
+        }
+
         _finished = true;
         // Before DialogResult: setting that closes the window, and the sink must never outlive
         // it. Esc on a chord that captured nothing still counts as a cancel.
         _controller.CaptureSink = null;
-        if (commit && _captured.Count > 0) Chord = new List<string>(_captured);
+        if (commit && _captured.Count > 0)
+        {
+            Chord = new List<string>(_captured);
+        }
+
         DialogResult = commit && Chord is not null;
     }
 }

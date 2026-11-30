@@ -36,7 +36,9 @@ public partial class App
         _ = Task.Run(async () =>
         {
             for (int i = 0; i < 10 && !(SelfReplace.SweepLeftovers() & UpdateCheck.SweepDownloads()); i++)
+            {
                 await Task.Delay(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
+            }
         });
     }
 
@@ -87,7 +89,11 @@ public partial class App
     {
         if (_updateCheckBusy)
         {
-            if (interactive) _settingsWindow?.ShowUpdateStatus("A check is already running.");
+            if (interactive)
+            {
+                _settingsWindow?.ShowUpdateStatus("A check is already running.");
+            }
+
             return;
         }
         _updateCheckBusy = true;
@@ -120,7 +126,10 @@ public partial class App
         {
             Log.Info("update check: development build, nothing to compare against");
             if (interactive)
+            {
                 _settingsWindow?.ShowUpdateStatus($"Development build ({current}) - nothing to compare.");
+            }
+
             return;
         }
 
@@ -143,7 +152,9 @@ public partial class App
             ? new Progress<int>(attempt =>
             {
                 if (attempt > 1)
+                {
                     _settingsWindow?.ShowUpdateProgress($"Checking… ({attempt} of {UpdateCheck.MaxCheckAttempts})");
+                }
             })
             : null;
 
@@ -154,7 +165,11 @@ public partial class App
         switch (plan.Verdict)
         {
             case UpdateVerdict.UpToDate:
-                if (interactive) _settingsWindow?.ShowUpdateStatus($"Pawse {current} is the latest version.");
+                if (interactive)
+                {
+                    _settingsWindow?.ShowUpdateStatus($"Pawse {current} is the latest version.");
+                }
+
                 break;
 
             case UpdateVerdict.Available:
@@ -162,13 +177,23 @@ public partial class App
                 break;
 
             case UpdateVerdict.Installable:
-                if (interactive) await OfferInstall(plan, current);
-                else await AutoInstall(plan);
+                if (interactive)
+                {
+                    await OfferInstall(plan, current);
+                }
+                else
+                {
+                    await AutoInstall(plan);
+                }
+
                 break;
 
             default:
                 // A scheduled check that cannot reach the network says nothing at all.
-                if (!interactive) break;
+                if (!interactive)
+                {
+                    break;
+                }
                 // No dialog: the check has already tried five times, and the thing most likely
                 // to help is a sixth on the user's own timing - once the firewall has been
                 // answered, or the network is back. So the button becomes that, and the
@@ -255,19 +280,29 @@ public partial class App
     {
         var cfg = _controller!.Config.Update;
         if (cfg.ModeValue != Config.UpdateMode.Automatic)
+        {
             return "the setting is notify-only";
+        }
+
         if (!UpdateCheck.MayInstallUnattended(plan))
+        {
             return plan.FeedAllowsAuto
                 ? "there is no checksum from pawse.at to cross-check the download against"
                 : "the feed has paused automatic installs";
+        }
+
         if (!UpdateCheck.MayRetryAutoInstall(plan.Version!, cfg.LastAutoAttemptVersion,
                                              cfg.LastAutoAttemptUtc, DateTime.UtcNow))
+        {
             return $"{plan.Version} was already tried and did not take";
+        }
         // The installer relaunches Pawse through explorer.exe, i.e. un-elevated: a copy the user
         // restarted as administrator (Win+L on a managed PC, the media-key block) would come back
         // without the rights it was restarted for. Interactively the user is there to restart it.
         if (UpdateCheck.IsInstalled(plan.Kind) && Elevation.IsElevated())
+        {
             return "Pawse is running as administrator, and the copy the installer relaunches would not be";
+        }
         // The same two obstacles the About page warns about up front (SettingsWindow.ShowUpdateCaveat).
         return UpdateCheck.LocalInstallObstacle(plan.Kind) switch
         {
@@ -292,10 +327,15 @@ public partial class App
         {
             Log.Error($"update: {plan.Version} failed to download or did not match its checksum");
             if (unattended)
+            {
                 _tray?.Notify("Pawse", $"Pawse {plan.Version} could not be verified, so it was discarded.");
+            }
             else
+            {
                 OfferDownloadsPage("The download failed or didn't match its checksum, so it was discarded.\n\n" +
                                    "Open the downloads page instead?", plan.NotesUrl);
+            }
+
             return;
         }
 
@@ -311,8 +351,14 @@ public partial class App
             _controller.Config.Save();
         }
 
-        if (UpdateCheck.IsInstalled(plan.Kind)) LaunchInstaller(plan, file, unattended);
-        else await ReplacePortable(plan, file, unattended);
+        if (UpdateCheck.IsInstalled(plan.Kind))
+        {
+            LaunchInstaller(plan, file, unattended);
+        }
+        else
+        {
+            await ReplacePortable(plan, file, unattended);
+        }
     }
 
     /// <summary>Hand over to the downloaded installer. It asks this instance to quit over
@@ -342,16 +388,23 @@ public partial class App
                 UseShellExecute = true,
             });
             Log.Info($"update: handed over to {installer} {(silent ? args : "(interactive)")}");
-            if (silent) WatchSilentInstaller(process, plan);
+            if (silent)
+            {
+                WatchSilentInstaller(process, plan);
+            }
         }
         catch (Exception ex)
         {
             Log.Error("update: starting the installer", ex);
             if (unattended)
+            {
                 _tray?.Notify("Pawse", NotInstalledNotice(plan.Version));
+            }
             else
+            {
                 OfferDownloadsPage("The installer could not be started.\n\nOpen the downloads page instead?",
                                    plan.NotesUrl);
+            }
         }
     }
 
@@ -381,8 +434,15 @@ public partial class App
                 break;
 
             default:
-                if (unattended) _tray?.Notify("Pawse", $"Pawse {plan.Version} could not be installed. {outcome.Message}");
-                else OfferDownloadsPage(outcome.Message + "\n\nOpen the downloads page instead?", plan.NotesUrl);
+                if (unattended)
+                {
+                    _tray?.Notify("Pawse", $"Pawse {plan.Version} could not be installed. {outcome.Message}");
+                }
+                else
+                {
+                    OfferDownloadsPage(outcome.Message + "\n\nOpen the downloads page instead?", plan.NotesUrl);
+                }
+
                 break;
         }
     }
@@ -392,14 +452,22 @@ public partial class App
     /// this fires. Turns a silent no-op into something the log and the tray mention.</summary>
     private void WatchSilentInstaller(System.Diagnostics.Process? process, UpdatePlan plan)
     {
-        if (process is null) return;
+        if (process is null)
+        {
+            return;
+        }
+
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(3) };
         timer.Tick += (_, _) =>
         {
             timer.Stop();
             try
             {
-                if (!process.HasExited || process.ExitCode == 0) return;
+                if (!process.HasExited || process.ExitCode == 0)
+                {
+                    return;
+                }
+
                 Log.Error($"update: the silent installer exited with {process.ExitCode} and Pawse is still {Version}");
                 _tray?.Notify("Pawse", NotInstalledNotice(plan.Version));
             }
@@ -439,7 +507,11 @@ public partial class App
     /// tomorrow, not once an hour.</summary>
     private void StampCheckedNow()
     {
-        if (_controller is null) return;
+        if (_controller is null)
+        {
+            return;
+        }
+
         _controller.Config.Update.LastCheckUtc = DateTime.UtcNow;
         _controller.Config.Save();
     }
@@ -452,14 +524,22 @@ public partial class App
     private void StartAutoUpdateCheck()
     {
         StopAutoUpdateCheck();
-        if (_controller?.Config.Update.ModeValue is not (Config.UpdateMode.Notify or Config.UpdateMode.Automatic)) return;
+        if (_controller?.Config.Update.ModeValue is not (Config.UpdateMode.Notify or Config.UpdateMode.Automatic))
+        {
+            return;
+        }
+
         _autoUpdate = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
         _autoUpdate.Tick += (_, _) =>
         {
             _autoUpdate!.Interval = TimeSpan.FromHours(1);
             if (_controller?.Config.Update.ModeValue is not (Config.UpdateMode.Notify or Config.UpdateMode.Automatic))
             { StopAutoUpdateCheck(); return; }
-            if (!UpdateCheck.IsCheckDue(_controller.Config.Update.LastCheckUtc, DateTime.UtcNow)) return;
+            if (!UpdateCheck.IsCheckDue(_controller.Config.Update.LastCheckUtc, DateTime.UtcNow))
+            {
+                return;
+            }
+
             CheckForUpdates(interactive: false);
         };
         _autoUpdate.Start();
@@ -481,7 +561,10 @@ public partial class App
     private static void OfferDownloadsPage(string text, string? url = null)
     {
         if (MessageBox.Show(text, "Pawse", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes)
+        {
             return;
+        }
+
         ShellOpen.Open(url ?? UpdateCheck.ReleasesUrl, "downloads page");
     }
 }

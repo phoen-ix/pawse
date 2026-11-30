@@ -69,10 +69,17 @@ public sealed class HookThread : IDisposable
     public void Dispose()
     {
         _ready.Dispose();
-        if (_thread == null) return;
+        if (_thread == null)
+        {
+            return;
+        }
+
         NativeMethods.PostThreadMessageW(_threadId, NativeMethods.WM_QUIT, 0, 0);
         if (!_thread.Join(TimeSpan.FromSeconds(2)))
+        {
             Log.Warn("hook thread did not stop in time (exiting anyway - the OS removes hooks with the process)");
+        }
+
         _thread = null;
     }
 
@@ -87,13 +94,25 @@ public sealed class HookThread : IDisposable
             NativeMethods.SetTimer(IntPtr.Zero, 0, RehookMs, IntPtr.Zero);
         }
         _ready.Set();
-        if (!_installOk) return;
+        if (!_installOk)
+        {
+            return;
+        }
 
         while (NativeMethods.GetMessageW(out var msg, IntPtr.Zero, 0, 0) > 0)
         {
-            if (msg.message == NativeMethods.WM_TIMER) OnTimer();
-            else if (msg.message == WM_SYNC_MOUSE) SyncMouse();
-            else NativeMethods.DispatchMessageW(ref msg);
+            if (msg.message == NativeMethods.WM_TIMER)
+            {
+                OnTimer();
+            }
+            else if (msg.message == WM_SYNC_MOUSE)
+            {
+                SyncMouse();
+            }
+            else
+            {
+                NativeMethods.DispatchMessageW(ref msg);
+            }
         }
 
         _mouse?.Dispose();
@@ -142,7 +161,11 @@ public sealed class HookThread : IDisposable
     private void CheckInputDesktop()
     {
         bool away = !OnInputDesktop();
-        if (away == _wasAwayFromInputDesktop) return;
+        if (away == _wasAwayFromInputDesktop)
+        {
+            return;
+        }
+
         _wasAwayFromInputDesktop = away;
         _controller.ForgetHeldKeys();
         Log.Info(away
@@ -155,7 +178,11 @@ public sealed class HookThread : IDisposable
     private static bool OnInputDesktop()
     {
         IntPtr desktop = NativeMethods.OpenInputDesktop(0, false, NativeMethods.DESKTOP_READOBJECTS);
-        if (desktop == IntPtr.Zero) return false;
+        if (desktop == IntPtr.Zero)
+        {
+            return false;
+        }
+
         NativeMethods.CloseDesktop(desktop);
         return true;
     }

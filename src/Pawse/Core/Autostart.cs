@@ -20,7 +20,11 @@ public static class Autostart
 
     public static bool IsEnabled()
     {
-        if (Deployment.IsPortable) return false;
+        if (Deployment.IsPortable)
+        {
+            return false;
+        }
+
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(RunKey);
@@ -50,20 +54,39 @@ public static class Autostart
         {
             using var key = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
             var exe = Environment.ProcessPath;
-            if (key == null || string.IsNullOrEmpty(exe)) return null;
-            if (key.GetValue(ValueName) is not string current || string.IsNullOrWhiteSpace(current)) return null;
+            if (key == null || string.IsNullOrEmpty(exe))
+            {
+                return null;
+            }
+
+            if (key.GetValue(ValueName) is not string current || string.IsNullOrWhiteSpace(current))
+            {
+                return null;
+            }
 
             if (Deployment.IsPortable)
             {
-                if (!Deployment.SameFile(UnquotedPath(current), exe)) return null;
+                if (!Deployment.SameFile(UnquotedPath(current), exe))
+                {
+                    return null;
+                }
+
                 key.DeleteValue(ValueName, throwOnMissingValue: false);
                 Log.Info($"autostart: removed the entry of this portable copy ({current})");
                 return "Start with Windows is now part of the installed version of Pawse, so this portable " +
                        "copy removed its autostart entry. Install Pawse to have it start when you sign in.";
             }
 
-            if (current == $"\"{exe}\"") return null;
-            if (File.Exists(UnquotedPath(current))) return null; // still valid - not ours to touch
+            if (current == $"\"{exe}\"")
+            {
+                return null;
+            }
+
+            if (File.Exists(UnquotedPath(current)))
+            {
+                return null; // still valid - not ours to touch
+            }
+
             key.SetValue(ValueName, $"\"{exe}\"");
             Log.Info($"autostart entry re-pointed at {exe} (was {current})");
         }
@@ -79,7 +102,10 @@ public static class Autostart
         if (v.StartsWith('"'))
         {
             int end = v.IndexOf('"', 1);
-            if (end > 1) return v[1..end];
+            if (end > 1)
+            {
+                return v[1..end];
+            }
         }
         return v;
     }
@@ -89,16 +115,26 @@ public static class Autostart
     /// this one always returns null (a failure is only logged, as before).</summary>
     public static string? SetEnabled(bool on)
     {
-        if (Deployment.IsPortable) return on ? PortableRefusal : null;
+        if (Deployment.IsPortable)
+        {
+            return on ? PortableRefusal : null;
+        }
+
         try
         {
             using var key = Registry.CurrentUser.CreateSubKey(RunKey);
-            if (key == null) return null;
+            if (key == null)
+            {
+                return null;
+            }
+
             if (on)
             {
                 var exe = Environment.ProcessPath;
                 if (!string.IsNullOrEmpty(exe))
+                {
                     key.SetValue(ValueName, $"\"{exe}\"");
+                }
             }
             else if (key.GetValue(ValueName) != null)
             {

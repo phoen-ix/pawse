@@ -3,5 +3,5 @@
 // Resolve the bare names to their WPF meaning app-wide; the tray code refers to
 // WinForms types explicitly.
 global using Application = System.Windows.Application;
-global using MessageBox = System.Windows.MessageBox;
 global using Keys = Pawse.Core.Keys;
+global using MessageBox = System.Windows.MessageBox;

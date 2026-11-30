@@ -41,10 +41,18 @@ public sealed class MouseHook : IDisposable
     public bool Reinstall()
     {
         IntPtr fresh = Hook();
-        if (fresh == IntPtr.Zero) return false;   // keep whatever we had
+        if (fresh == IntPtr.Zero)
+        {
+            return false;   // keep whatever we had
+        }
+
         IntPtr old = _hook;
         _hook = fresh;
-        if (old != IntPtr.Zero) NativeMethods.UnhookWindowsHookEx(old);
+        if (old != IntPtr.Zero)
+        {
+            NativeMethods.UnhookWindowsHookEx(old);
+        }
+
         return true;
     }
 
@@ -57,7 +65,10 @@ public sealed class MouseHook : IDisposable
         // the (public, constant) tag would only hand any local process a click-through
         // hole in the lock. While locked with BlockMouse, everything is swallowed.
         if (nCode >= 0 && _controller.IsLocked && _controller.Config.General.BlockMouse)
+        {
             return 1;
+        }
+
         return NativeMethods.CallNextHookEx(_hook, nCode, wParam, lParam);
     }
 

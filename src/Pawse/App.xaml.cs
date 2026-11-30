@@ -60,7 +60,10 @@ public partial class App : Application
         // delete again.
         bool handled = false;
         RunUninstallCleanup(e.Args, ref handled);
-        if (handled) return;
+        if (handled)
+        {
+            return;
+        }
 
         // OnStartup runs on the dispatcher, so without this guard a throw below would be
         // swallowed by the DispatcherUnhandledException handler and - because ShutdownMode
@@ -95,7 +98,10 @@ public partial class App : Application
         // CLR came up, which is the one thing Process.Start cannot tell the outgoing instance.
         // Stay silent on a normal start; nothing is listening then. See StartupSignal for the
         // compatibility contract - a build that stops announcing gets rolled back as failed.
-        if (e.Args.Contains(Elevation.ReplaceArg)) StartupSignal.Announce();
+        if (e.Args.Contains(Elevation.ReplaceArg))
+        {
+            StartupSignal.Announce();
+        }
 
         bool created;
         try
@@ -153,19 +159,24 @@ public partial class App : Application
 
         // If Block Win+L is on but this (managed) PC needs admin to apply it and we're
         // not elevated, offer to relaunch as admin before building anything we'd tear down.
-        if (RelaunchElevatedIfWinLockNeedsIt(config)) return;
+        if (RelaunchElevatedIfWinLockNeedsIt(config))
+        {
+            return;
+        }
 
         _controller = new LockController(config);
 
         _tray = new TrayIcon { DoubleClickUnlock = config.General.TrayDoubleClickUnlock };
-        _tray.ToggleRequested += () => { if (_canLock) _controller!.Toggle(); };
+        _tray.ToggleRequested += () => { if (_canLock) { _controller!.Toggle(); } };
         _tray.SettingsRequested += OpenSettings;
         _tray.OpenConfigRequested += OpenConfigFile;
         _tray.RestartAsAdminRequested += RestartAsAdmin;
         _tray.QuitRequested += QuitWithConfirm;
 
         if (unlockRepaired is not null)
+        {
             _tray.Notify("Pawse", unlockRepaired);
+        }
 
         // OS-level Win+L guard (opt-in). Sweep first so a value left behind by a
         // crash-while-locked is reverted before any StartLocked engage re-applies it.
@@ -178,10 +189,15 @@ public partial class App : Application
         // Keep the Run entry honest: a portable copy takes back an entry an older version let it
         // write; an installed one re-points an entry whose exe is gone (never resurrects one the
         // user removed).
-        if (Autostart.Repair() is { } autostartNotice) _tray.Notify("Pawse", autostartNotice);
+        if (Autostart.Repair() is { } autostartNotice)
+        {
+            _tray.Notify("Pawse", autostartNotice);
+        }
 
         if (config.Overlay.Enabled)
+        {
             CreateOverlays(config);
+        }
 
         _controller.LockedChanged += OnLockedChanged;
 
@@ -193,7 +209,11 @@ public partial class App : Application
         // edge is worth a balloon - the recovery is in the log.
         _hooks.KeyboardHookAlive += alive =>
         {
-            if (alive) return;
+            if (alive)
+            {
+                return;
+            }
+
             _tray?.Notify("Pawse",
                 "Pawse could not refresh its keyboard hook. If keys get through while locked, " +
                 "unlock and lock again - or restart Pawse.");
@@ -202,7 +222,9 @@ public partial class App : Application
         if (_canLock)
         {
             if (config.General.StartLocked)
+            {
                 _controller.Engage("start");
+            }
         }
         else
         {
@@ -244,7 +266,11 @@ public partial class App : Application
     /// the user "Ctrl+L" then would be a lockout instruction.</summary>
     private static string? EnsureUsableUnlock(Config config)
     {
-        if (!config.EnsureUsableUnlockFallback(out bool reseeded)) return null;
+        if (!config.EnsureUsableUnlockFallback(out bool reseeded))
+        {
+            return null;
+        }
+
         string chord = Keys.ChordToText(config.Unlock.Chord.Keys);
         Log.Warn($"config has no usable unlock method - enabling the chord ({chord}) to prevent lockout");
         config.Save();
@@ -267,7 +293,11 @@ public partial class App : Application
 
         if (_overlays.Count == targets.Count && _overlays.Select(o => o.TargetDisplay).SequenceEqual(targets))
         {
-            foreach (var existing in _overlays) existing.Configure(config);
+            foreach (var existing in _overlays)
+            {
+                existing.Configure(config);
+            }
+
             return;
         }
 
@@ -284,12 +314,18 @@ public partial class App : Application
 
     private void ShowOverlays()
     {
-        foreach (var overlay in _overlays) overlay.ShowLocked();
+        foreach (var overlay in _overlays)
+        {
+            overlay.ShowLocked();
+        }
     }
 
     private void HideOverlays()
     {
-        foreach (var overlay in _overlays) overlay.HideLocked();
+        foreach (var overlay in _overlays)
+        {
+            overlay.HideLocked();
+        }
     }
 
     private void DestroyOverlays()
@@ -383,7 +419,11 @@ public partial class App : Application
             case QuitRequest.NoListener:
                 // Either it exited between the mutex check and now, or it predates the quit
                 // channel. The first case resolves itself, so try the mutex before giving up.
-                if (WaitForMutex(TimeSpan.FromSeconds(2))) return true;
+                if (WaitForMutex(TimeSpan.FromSeconds(2)))
+                {
+                    return true;
+                }
+
                 MessageBox.Show(
                     "Pawse is running but didn't answer - it may be an older build that can't be "
                         + "asked to close.\n\nQuit it from the tray (right-click the paw, then "
@@ -395,7 +435,11 @@ public partial class App : Application
                 // Same budget the installer allows itself for this (pawse.nsi polls 20x500ms).
                 // A clean shutdown is well under a second; blocking here is fine because no
                 // window exists yet.
-                if (WaitForMutex(TimeSpan.FromSeconds(10))) return true;
+                if (WaitForMutex(TimeSpan.FromSeconds(10)))
+                {
+                    return true;
+                }
+
                 MessageBox.Show(
                     "Pawse was asked to close but is still running.\n\nQuit it from the tray "
                         + "(right-click the paw, then Quit) and start this one again.",
@@ -417,7 +461,11 @@ public partial class App : Application
     {
         StopAutoUnlock();
         var t = _controller!.Config.Unlock.Timer;
-        if (!t.Enabled || t.Seconds <= 0) return;
+        if (!t.Enabled || t.Seconds <= 0)
+        {
+            return;
+        }
+
         _autoUnlock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(t.Seconds) };
         _autoUnlock.Tick += (_, _) =>
         {
@@ -442,7 +490,10 @@ public partial class App : Application
             {
                 // Activate() alone does not surface a minimized window.
                 if (_settingsWindow.WindowState == WindowState.Minimized)
+                {
                     _settingsWindow.WindowState = WindowState.Normal;
+                }
+
                 ForceForeground(_settingsWindow);
                 return;
             }
@@ -465,7 +516,9 @@ public partial class App : Application
             _settingsWindow.StateChanged += (_, _) =>
             {
                 if (_settingsWindow != null)
+                {
                     _controller!.SuppressLockHotkey = _settingsWindow.WindowState != WindowState.Minimized;
+                }
             };
             // Suppress the lock hotkey while Settings is open so re-binding it (which
             // means pressing the current one) can't lock the machine mid-capture.
@@ -478,7 +531,10 @@ public partial class App : Application
             Log.Error("open settings", ex);
             // Don't leave the lock hotkey wedged off or a half-open window latched.
             _settingsWindow = null;
-            if (_controller != null) _controller.SuppressLockHotkey = false;
+            if (_controller != null)
+            {
+                _controller.SuppressLockHotkey = false;
+            }
         }
     }
 
@@ -520,7 +576,10 @@ public partial class App : Application
             {
                 var hwnd = new System.Windows.Interop.WindowInteropHelper(window).Handle;
                 if (hwnd != IntPtr.Zero && !NativeMethods.SetForegroundWindow(hwnd))
+                {
                     Log.Warn("settings window: SetForegroundWindow was refused");
+                }
+
                 window.Activate();
             }
             catch (Exception ex) { Log.Error("settings window activate", ex); }
@@ -576,18 +635,27 @@ public partial class App : Application
         _tray!.DoubleClickUnlock = config.General.TrayDoubleClickUnlock;
         // Only when the checkbox changed - see SettingsWindow.AutostartChange for why.
         if (_settingsWindow?.AutostartChange is { } autostart && Autostart.SetEnabled(autostart) is { } refused)
+        {
             _tray?.Notify("Pawse", refused);
+        }
+
         SyncUpdateSchedule();   // re-armed or stopped to match the new setting
         // If Block Win+L was just enabled but this PC needs admin to apply it, offer to
         // relaunch elevated (same prompt as startup). On Yes we hand off and stop here.
-        if (RelaunchElevatedIfWinLockNeedsIt(config)) return;
+        if (RelaunchElevatedIfWinLockNeedsIt(config))
+        {
+            return;
+        }
         // Apply/revert the OS-level guards to match the new settings + current state.
         _systemBlock?.Apply(_controller.IsLocked, background: true, notify: true);
 
         if (config.Overlay.Enabled)
         {
             CreateOverlays(config);
-            if (_controller.IsLocked) ShowOverlays();
+            if (_controller.IsLocked)
+            {
+                ShowOverlays();
+            }
         }
         else
         {
@@ -607,10 +675,25 @@ public partial class App : Application
     /// </summary>
     private bool RelaunchElevatedIfWinLockNeedsIt(Config config)
     {
-        if (!config.SystemBlock.WinLock) return false;
-        if (!SystemBlock.Allowed) return false;               // portable: the block is never applied
-        if (Elevation.IsElevated()) return false;            // already admin - restart is pointless
-        if (!WorkstationLock.NeedsElevation()) return false; // works un-elevated on this PC
+        if (!config.SystemBlock.WinLock)
+        {
+            return false;
+        }
+
+        if (!SystemBlock.Allowed)
+        {
+            return false;               // portable: the block is never applied
+        }
+
+        if (Elevation.IsElevated())
+        {
+            return false;            // already admin - restart is pointless
+        }
+
+        if (!WorkstationLock.NeedsElevation())
+        {
+            return false; // works un-elevated on this PC
+        }
 
         if (!Elevation.CanElevateSelf())
         {
@@ -651,7 +734,10 @@ public partial class App : Application
             var choice = MessageBox.Show(
                 "Pawse is locked. Quit Pawse and release the keyboard?",
                 "Pawse", MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (choice != MessageBoxResult.Yes) return;
+            if (choice != MessageBoxResult.Yes)
+            {
+                return;
+            }
         }
         Shutdown();
     }
@@ -667,12 +753,16 @@ public partial class App : Application
                 "account you sign in with. Blocking browser / media keys works that way; blocking " +
                 "Win+L does not - it would apply to that account, not to yours.\n\nContinue?",
                 "Pawse", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+        {
             return;
+        }
         // Launch an elevated copy; if the user approves UAC, hand off by shutting
         // down so the new instance can take the single-instance mutex. If UAC is
         // declined, RelaunchAsAdmin returns false and we keep running unchanged.
         if (Elevation.RelaunchAsAdmin())
+        {
             Shutdown();
+        }
     }
 
     private void OpenConfigFile() => ShellOpen.Open(Config.PathOnDisk(), "config file");

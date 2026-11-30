@@ -65,15 +65,22 @@ public static class WorkstationLock
             // between here and the value below still lets Restore remove them.
             missing = MissingPolicyKeys(userRoot);
             if (missing > 0)
+            {
                 using (var own = userRoot.CreateSubKey(OwnerKey))
+                {
                     own?.SetValue(CreatedMarkerName, missing, RegistryValueKind.DWord);
+                }
+            }
 
             // Opened for write before anything else is recorded: on an ACL-locked machine this
             // is what throws, and it must throw before a value marker claims Pawse set anything.
             using var key = userRoot.CreateSubKey(PolicyKey);
             object? existing = key?.GetValue(ValueName);
             if (existing is int cur && cur == 1)
+            {
                 return true; // already blocked (admin policy, or our own re-apply) - nothing to record or write
+            }
+
             if (existing is not null && existing is not int)
             {
                 // A string "1", a QWORD, whatever someone put there by hand: not a value Pawse
@@ -86,7 +93,9 @@ public static class WorkstationLock
             // Record the prior state FIRST: a crash after this point leaves the marker
             // in place, so Restore() (startup sweep / uninstaller) can still revert.
             using (var own = userRoot.CreateSubKey(OwnerKey))
+            {
                 own?.SetValue(MarkerName, existing is int prev ? prev : MarkerAbsent, RegistryValueKind.DWord);
+            }
 
             key?.SetValue(ValueName, 1, RegistryValueKind.DWord);
             Log.Info("win+l: DisableLockWorkstation=1 (lock suppressed)");
@@ -95,7 +104,11 @@ public static class WorkstationLock
         catch (UnauthorizedAccessException ex)
         {
             Log.Error("win+l suppress: access denied (this machine needs Pawse elevated)", ex);
-            if (missing > 0) Restore(userRoot); // nothing was created - take the created-keys marker back
+            if (missing > 0)
+            {
+                Restore(userRoot); // nothing was created - take the created-keys marker back
+            }
+
             return false;
         }
         catch (Exception ex) { Log.Error("win+l suppress", ex); return false; }
@@ -150,20 +163,39 @@ public static class WorkstationLock
             int created = 0;
             using (var own = userRoot.OpenSubKey(OwnerKey))
             {
-                if (own?.GetValue(MarkerName) is int m) prev = m;
-                if (own?.GetValue(CreatedMarkerName) is int c) created = c;
+                if (own?.GetValue(MarkerName) is int m)
+                {
+                    prev = m;
+                }
+
+                if (own?.GetValue(CreatedMarkerName) is int c)
+                {
+                    created = c;
+                }
             }
-            if (prev == null && created == 0) return true; // not ours - never touch a value we didn't set
+            if (prev == null && created == 0)
+            {
+                return true; // not ours - never touch a value we didn't set
+            }
 
             if (prev != null)
             {
                 using var key = userRoot.OpenSubKey(PolicyKey, writable: true);
-                if (prev == MarkerAbsent) key?.DeleteValue(ValueName, throwOnMissingValue: false);
-                else key?.SetValue(ValueName, prev.Value, RegistryValueKind.DWord);
+                if (prev == MarkerAbsent)
+                {
+                    key?.DeleteValue(ValueName, throwOnMissingValue: false);
+                }
+                else
+                {
+                    key?.SetValue(ValueName, prev.Value, RegistryValueKind.DWord);
+                }
             }
             // Only what Pawse created, and only while empty - anything else put there since
             // belongs to someone else.
-            if (created > 0) DeleteCreatedPolicyKeys(userRoot, created);
+            if (created > 0)
+            {
+                DeleteCreatedPolicyKeys(userRoot, created);
+            }
 
             using (var own = userRoot.OpenSubKey(OwnerKey, writable: true))
             {
@@ -171,7 +203,11 @@ public static class WorkstationLock
                 own?.DeleteValue(CreatedMarkerName, throwOnMissingValue: false);
             }
             DropOwnerKeyIfEmpty(userRoot);
-            if (prev != null) Log.Info("win+l: restored pre-Pawse DisableLockWorkstation state (lock restored)");
+            if (prev != null)
+            {
+                Log.Info("win+l: restored pre-Pawse DisableLockWorkstation state (lock restored)");
+            }
+
             return true;
         }
         catch (Exception ex)
@@ -190,7 +226,13 @@ public static class WorkstationLock
     private static int MissingPolicyKeys(RegistryKey userRoot)
     {
         using (var system = userRoot.OpenSubKey(PolicyKey))
-            if (system != null) return 0;
+        {
+            if (system != null)
+            {
+                return 0;
+            }
+        }
+
         using var policies = userRoot.OpenSubKey(PoliciesKey);
         return policies != null ? 1 : 2;
     }
@@ -198,7 +240,10 @@ public static class WorkstationLock
     private static void DeleteCreatedPolicyKeys(RegistryKey userRoot, int created)
     {
         DeleteKeyIfEmpty(userRoot, PolicyKey);
-        if (created >= 2) DeleteKeyIfEmpty(userRoot, PoliciesKey);
+        if (created >= 2)
+        {
+            DeleteKeyIfEmpty(userRoot, PoliciesKey);
+        }
     }
 
     private static void DeleteKeyIfEmpty(RegistryKey root, string path)
@@ -206,7 +251,13 @@ public static class WorkstationLock
         try
         {
             using (var key = root.OpenSubKey(path))
-                if (key == null || key.ValueCount > 0 || key.SubKeyCount > 0) return;
+            {
+                if (key == null || key.ValueCount > 0 || key.SubKeyCount > 0)
+                {
+                    return;
+                }
+            }
+
             root.DeleteSubKey(path, throwOnMissingSubKey: false);
         }
         catch (Exception ex) { Log.Warn($"registry cleanup of {path}: {ex.Message}"); }

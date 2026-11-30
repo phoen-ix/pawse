@@ -51,8 +51,11 @@ public sealed class TrayIcon : IDisposable
         // Only offer elevation when we're not already elevated. Needed for the Win+L block
         // on managed PCs and for the browser/calculator/media-key block (Keyboard Filter).
         if (!Core.Elevation.IsElevated())
+        {
             menu.Items.Add(new ToolStripMenuItem("Restart as administrator", null,
                 (_, _) => Post(() => RestartAsAdminRequested?.Invoke())));
+        }
+
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(quit);
 
@@ -71,21 +74,36 @@ public sealed class TrayIcon : IDisposable
             _clickTimer.Stop();
             // An unlock (chord, hold, timer) can land inside the double-click window -
             // don't claim "Locked" when it no longer is.
-            if (_locked) Notify("Pawse", "Locked - double-click the paw to unlock.");
+            if (_locked)
+            {
+                Notify("Pawse", "Locked - double-click the paw to unlock.");
+            }
         };
         _ni.MouseUp += (_, e) =>
         {
-            if (e.Button != MouseButtons.Left) return;
+            if (e.Button != MouseButtons.Left)
+            {
+                return;
+            }
+
             if (_ignoreNextUp) { _ignoreNextUp = false; return; }
             _lockedAtLastClick = _locked;
             if (!_locked || !DoubleClickUnlock)
+            {
                 ToggleRequested?.Invoke(); // locking is always one click; classic mode unlocks on one too
+            }
             else
+            {
                 _clickTimer.Start();       // guarded mode: unlocking needs the double-click
+            }
         };
         _ni.MouseDoubleClick += (_, e) =>
         {
-            if (e.Button != MouseButtons.Left) return;
+            if (e.Button != MouseButtons.Left)
+            {
+                return;
+            }
+
             _clickTimer.Stop();
             // The second click's MouseUp still fires after this - swallow it, or a
             // double-click would toggle a second time right after acting here.
@@ -93,7 +111,10 @@ public sealed class TrayIcon : IDisposable
             // Only unlock if the lock predates the first click of this pair - otherwise
             // a fast double-click while unlocked would lock and instantly unlock again.
             // (In classic mode the first click already unlocked - nothing to do here.)
-            if (_lockedAtLastClick && DoubleClickUnlock) ToggleRequested?.Invoke();
+            if (_lockedAtLastClick && DoubleClickUnlock)
+            {
+                ToggleRequested?.Invoke();
+            }
         };
 
         Core.Log.Info("tray icon created");

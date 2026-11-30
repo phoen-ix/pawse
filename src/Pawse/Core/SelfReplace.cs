@@ -50,13 +50,21 @@ public static class SelfReplace
     {
         var exe = Environment.ProcessPath;
         if (string.IsNullOrEmpty(exe))
+        {
             return new(ReplaceResult.Refused, "Pawse could not find its own exe.");
+        }
+
         var dir = Path.GetDirectoryName(exe);
         if (string.IsNullOrEmpty(dir))
+        {
             return new(ReplaceResult.Refused, "Pawse could not find its own folder.");
+        }
+
         if (!CanWriteTo(dir))
+        {
             return new(ReplaceResult.Refused,
                 $"Pawse cannot write to {dir}, so it can't replace itself there.");
+        }
 
         var staged = exe + StagedSuffix;
         var previous = exe + PreviousSuffix;
@@ -67,8 +75,10 @@ public static class SelfReplace
         TryDelete(staged);
         TryDelete(previous);
         if (File.Exists(previous))
+        {
             return new(ReplaceResult.Refused,
                 $"{previous} is still in use, so there is nowhere to move the current Pawse aside to.");
+        }
 
         if (!ExtractSingleExe(zipPath, staged, kind, version, out var error))
         {
@@ -113,8 +123,10 @@ public static class SelfReplace
         //    running process and a .old to restore from; having exited first we would have
         //    neither, and the machine would be left with no Pawse that runs.
         if (!start(exe))
+        {
             return Undo(exe, previous, staged, newExeInPlace: true,
                 "The updated Pawse did not start, so the previous one was restored.");
+        }
 
         // .old survives until the successor's own startup sweeps it - so the only copy of the
         // old build is deleted by the new one, which proves the new one runs.
@@ -210,7 +222,9 @@ public static class SelfReplace
         }
 
         using (successor)
+        {
             return proof.Wait(StartupSignal.ProofTimeout, successor);
+        }
     }
 
     /// <summary>
@@ -309,7 +323,10 @@ public static class SelfReplace
                 error = $"The unpacked Pawse reports version {found}, not {version}.";
                 return false;
             }
-            if (found is null) Log.Warn("update: the unpacked exe carries no readable version resource");
+            if (found is null)
+            {
+                Log.Warn("update: the unpacked exe carries no readable version resource");
+            }
 
             return true;
         }
@@ -330,7 +347,11 @@ public static class SelfReplace
     public static bool SweepLeftovers()
     {
         var exe = Environment.ProcessPath;
-        if (string.IsNullOrEmpty(exe)) return true;
+        if (string.IsNullOrEmpty(exe))
+        {
+            return true;
+        }
+
         bool clean = TryDelete(exe + PreviousSuffix);
         clean &= TryDelete(exe + StagedSuffix);   // an attempt that never reached the swap
         return clean;
@@ -370,7 +391,11 @@ public static class SelfReplace
     {
         try
         {
-            if (File.Exists(path)) File.Delete(path);
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+
             return true;
         }
         catch { return false; }

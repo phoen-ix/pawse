@@ -52,9 +52,11 @@ public sealed class SystemBlock
         if (locked && S.WinLock && Allowed)
         {
             if (!WorkstationLock.Suppress() && notify)
+            {
                 NotifyOnce("winl-admin",
                     "Blocking Win+L was denied by Windows on this PC - run Pawse as administrator " +
                     "(tray menu → Restart as administrator).");
+            }
         }
         else if (!WorkstationLock.Restore() && notify)
         {
@@ -78,19 +80,30 @@ public sealed class SystemBlock
             lock (_kfGate)
             {
                 // A newer Apply has superseded us - don't fight it.
-                if (gen != Interlocked.Read(ref _generation)) return;
+                if (gen != Interlocked.Read(ref _generation))
+                {
+                    return;
+                }
+
                 bool owed = HasWekfMarker(Microsoft.Win32.Registry.CurrentUser);
                 // Pure revert with no marker = Pawse never enabled anything: don't
                 // touch rules another tool may have set (and skip the WMI probe).
-                if (!enable && !owed) return;
+                if (!enable && !owed)
+                {
+                    return;
+                }
+
                 if (!_kf.IsAvailable())
                 {
                     if (notify && enable)
+                    {
                         NotifyOnce("kf-unavailable", Elevation.IsElevated()
                             ? "Blocking browser / calculator / media keys needs the Windows Keyboard Filter " +
                               "feature (Enterprise, Education or IoT) - it isn't available on this PC."
                             : "Blocking browser / calculator / media keys needs Pawse running as administrator " +
                               "(tray menu → Restart as administrator), on Windows Enterprise, Education or IoT.");
+                    }
+
                     return;
                 }
                 // WEKF rules are persistent machine-wide state, so a crash-while-locked leaves
@@ -124,8 +137,14 @@ public sealed class SystemBlock
             }
         }
 
-        if (background) Task.Run(Work);
-        else Work();
+        if (background)
+        {
+            Task.Run(Work);
+        }
+        else
+        {
+            Work();
+        }
     }
 
     // Same key WorkstationLock uses for its ownership marker (HKCU\Software\Pawse).
@@ -145,8 +164,16 @@ public sealed class SystemBlock
     /// </summary>
     internal static FilterRevert RevertOwedFilter(Microsoft.Win32.RegistryKey userRoot, KeyboardFilterGuard kf)
     {
-        if (!HasWekfMarker(userRoot)) return FilterRevert.NothingOwed;
-        if (!Elevation.IsElevated()) return FilterRevert.NeedsAdmin;
+        if (!HasWekfMarker(userRoot))
+        {
+            return FilterRevert.NothingOwed;
+        }
+
+        if (!Elevation.IsElevated())
+        {
+            return FilterRevert.NeedsAdmin;
+        }
+
         if (!kf.IsAvailable())
         {
             // Elevated and still no Keyboard Filter: the feature is gone from this PC, and with
@@ -164,8 +191,15 @@ public sealed class SystemBlock
         var keep = new HashSet<string>(ReadWekfPreEnabled(userRoot), StringComparer.OrdinalIgnoreCase);
         var toDisable = KeyboardFilterGuard.LaunchMediaIds.Where(id => !keep.Contains(id)).ToArray();
         if (keep.Count > 0)
+        {
             Log.Info($"keyboard-filter: leaving on what was on before Pawse: [{string.Join(", ", keep)}]");
-        if (!kf.Set(toDisable, enabled: false)) return false;
+        }
+
+        if (!kf.Set(toDisable, enabled: false))
+        {
+            return false;
+        }
+
         ClearWekfMarker(userRoot);
         return true;
     }
@@ -230,7 +264,11 @@ public sealed class SystemBlock
     /// </summary>
     public void WarnIfUnsweepableLeftovers()
     {
-        if (!HasWekfMarker(Microsoft.Win32.Registry.CurrentUser) || Elevation.IsElevated()) return;
+        if (!HasWekfMarker(Microsoft.Win32.Registry.CurrentUser) || Elevation.IsElevated())
+        {
+            return;
+        }
+
         NotifyOnce("kf-leftover",
             "A previous Pawse run (as administrator) left browser/media keys blocked and " +
             "this run can't undo that without admin. Restart Pawse as administrator " +
@@ -239,7 +277,13 @@ public sealed class SystemBlock
 
     private void NotifyOnce(string key, string message)
     {
-        lock (_notified) { if (!_notified.Add(key)) return; }
+        lock (_notified)
+        {
+            if (!_notified.Add(key))
+            {
+                return;
+            }
+        }
         Log.Warn("notify: " + message);
         _notify?.Invoke("Pawse", message);
     }

@@ -67,7 +67,10 @@ public static class StartupSignal
         try
         {
             if (!EventWaitHandle.TryOpenExisting(eventName, out var handle))
+            {
                 return;                     // nobody replaced us; nothing to tell
+            }
+
             using (handle)
             {
                 handle.Set();
@@ -125,8 +128,15 @@ public static class StartupSignal
             while (true)
             {
                 var left = deadline - DateTime.UtcNow;
-                if (left <= TimeSpan.Zero) break;
-                if (_handle.WaitOne(left < Tick ? left : Tick)) return true;
+                if (left <= TimeSpan.Zero)
+                {
+                    break;
+                }
+
+                if (_handle.WaitOne(left < Tick ? left : Tick))
+                {
+                    return true;
+                }
 
                 // Died outright - a corrupt exe, a missing dependency it could not report.
                 // No point waiting out the rest of the timeout for a process that is gone.

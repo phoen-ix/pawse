@@ -73,7 +73,11 @@ public sealed class KeyboardFilterGuard
     /// <see cref="Set"/>.</summary>
     public IReadOnlyCollection<string>? ReadEnabled(IReadOnlyCollection<string> ids)
     {
-        if (!IsAvailable()) return null;
+        if (!IsAvailable())
+        {
+            return null;
+        }
+
         var wanted = new HashSet<string>(ids, StringComparer.OrdinalIgnoreCase);
         var enabled = new List<string>();
         try
@@ -86,7 +90,9 @@ public sealed class KeyboardFilterGuard
                 using (mo)
                 {
                     if (mo["Id"] is string id && wanted.Contains(id) && mo["Enabled"] is true)
+                    {
                         enabled.Add(id);
+                    }
                 }
             }
         }
@@ -109,8 +115,16 @@ public sealed class KeyboardFilterGuard
     /// </summary>
     public bool Set(IReadOnlyCollection<string> ids, bool enabled)
     {
-        if (ids.Count == 0) return true;      // nothing asked for - vacuously done
-        if (!IsAvailable()) return false;     // rules (if any) were definitely not written
+        if (ids.Count == 0)
+        {
+            return true;      // nothing asked for - vacuously done
+        }
+
+        if (!IsAvailable())
+        {
+            return false;     // rules (if any) were definitely not written
+        }
+
         var wanted = new HashSet<string>(ids, StringComparer.OrdinalIgnoreCase);
         bool ok = true;
         try
@@ -122,7 +136,11 @@ public sealed class KeyboardFilterGuard
             {
                 using (mo)
                 {
-                    if (mo["Id"] is not string id || !wanted.Remove(id)) continue;
+                    if (mo["Id"] is not string id || !wanted.Remove(id))
+                    {
+                        continue;
+                    }
+
                     try
                     {
                         mo["Enabled"] = enabled;
@@ -142,7 +160,10 @@ public sealed class KeyboardFilterGuard
             return false;
         }
         if (wanted.Count > 0)
+        {
             Log.Warn($"keyboard-filter: predefined keys not found on this build: [{string.Join(", ", wanted)}]");
+        }
+
         Log.Info($"keyboard-filter: {(enabled ? "enabled" : "disabled")} [{string.Join(", ", ids)}]");
         return ok;
     }

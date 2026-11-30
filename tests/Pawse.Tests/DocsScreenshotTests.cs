@@ -107,7 +107,11 @@ public sealed class DocsScreenshotTests : IDisposable
         Show(w);
         // Three keys held, not yet released: the recorder shows what it has so far. Fed
         // through the hook's capture sink, the path real keys take.
-        foreach (int vk in new[] { 0x11, 0x10, 'U' }) controller.CaptureSink!(vk, true);
+        foreach (int vk in new[] { 0x11, 0x10, 'U' })
+        {
+            controller.CaptureSink!(vk, true);
+        }
+
         Flush();
         Assert.Equal("Ctrl+Shift+U", w.LblChord.Text);
         Shoot(w, "app-shortcut-recorder");
@@ -199,6 +203,8 @@ public sealed class DocsScreenshotTests : IDisposable
         thread.Start();
         thread.Join();
         if (failure is not null)
+        {
             System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+        }
     }
 }

@@ -12,7 +12,11 @@ internal static class IconFactory
 
     public static Icon Paw(bool locked)
     {
-        if (locked) return _locked ??= Build(true);
+        if (locked)
+        {
+            return _locked ??= Build(true);
+        }
+
         return _unlocked ??= Build(false);
     }
 
@@ -43,15 +47,19 @@ internal static class IconFactory
             Color bg = locked ? Color.FromArgb(224, 72, 72) : Color.FromArgb(76, 175, 96);
             using (var path = RoundedRect(12 * k, 12 * k, 232 * k, 232 * k, 52 * k))
             using (var bgBrush = new SolidBrush(bg))
+            {
                 g.FillPath(bgBrush, path);
+            }
 
             // Cream paw, centred, scaled to fill the tile.
             const float cx = 128f, cy = 128f, s = PawScale;
             using var paw = new SolidBrush(Color.FromArgb(255, 248, 240));
             foreach (var (dx, dy, rx, ry) in Beans)
+            {
                 g.FillEllipse(paw,
                     (cx + (dx - rx) * s) * k, (cy + (dy - ry) * s) * k,
                     rx * 2 * s * k, ry * 2 * s * k);
+            }
         }
 
         // GetHicon leaks the HICON, but there are only ever two, cached for life.

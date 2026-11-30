@@ -17,7 +17,13 @@ public static class Input
     };
 
     private static readonly HashSet<int> ModifierVks = new();
-    static Input() { foreach (var m in Modifiers) ModifierVks.Add(m); }
+    static Input()
+    {
+        foreach (var m in Modifiers)
+        {
+            ModifierVks.Add(m);
+        }
+    }
 
     /// <summary>True for the exact (side-specific) VKs <see cref="ClearModifiers"/>
     /// injects - the only events the hook's PAWSE_MAGIC pass-through may honor.</summary>
@@ -48,6 +54,8 @@ public static class Input
 
         uint sent = NativeMethods.SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<NativeMethods.INPUT>());
         if (sent != inputs.Length)
+        {
             Log.Warn($"ClearModifiers: SendInput sent {sent}/{inputs.Length} (err={Marshal.GetLastWin32Error()})");
+        }
     }
 }

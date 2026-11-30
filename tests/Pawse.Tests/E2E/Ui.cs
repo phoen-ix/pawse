@@ -52,9 +52,14 @@ internal static class Ui
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         if (!thread.Join(TimeSpan.FromSeconds(60)))
+        {
             Assert.Fail("still running after 60 s; open windows: " + string.Join(" | ", DialogWatch.OpenWindows(nativeThread)));
+        }
+
         if (failure is not null)
+        {
             System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+        }
     }
 
     /// <summary>Off every screen, so the real pointer cannot hover anything.</summary>
@@ -82,7 +87,7 @@ internal static class Ui
         var frame = new DispatcherFrame();
         var clock = Stopwatch.StartNew();
         var poll = new DispatcherTimer(TimeSpan.FromMilliseconds(10), DispatcherPriority.Background,
-            (_, _) => { if (done() || clock.ElapsedMilliseconds > timeoutMs) frame.Continue = false; },
+            (_, _) => { if (done() || clock.ElapsedMilliseconds > timeoutMs) { frame.Continue = false; } },
             Dispatcher.CurrentDispatcher);
         poll.Start();
         Dispatcher.PushFrame(frame);
@@ -104,8 +109,12 @@ internal static class Ui
     {
         yield return root;
         foreach (var child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
+        {
             foreach (var d in Descendants(child))
+            {
                 yield return d;
+            }
+        }
     }
 
     /// <summary>The one control of type <typeparamref name="T"/> under <paramref name="root"/>
@@ -145,7 +154,11 @@ internal static class Ui
 
     public static void Check(CheckBox b, bool on)
     {
-        if (b.IsChecked != on) Toggle(b);
+        if (b.IsChecked != on)
+        {
+            Toggle(b);
+        }
+
         Assert.Equal(on, b.IsChecked);
     }
 
@@ -208,8 +221,16 @@ internal static class Ui
     /// <summary>Press every key in order, then release them in reverse.</summary>
     public static void Chord(UIElement target, params Key[] keys)
     {
-        foreach (var k in keys) Key(target, k, down: true);
-        foreach (var k in keys.Reverse()) Key(target, k, down: false);
+        foreach (var k in keys)
+        {
+            Key(target, k, down: true);
+        }
+
+        foreach (var k in keys.Reverse())
+        {
+            Key(target, k, down: false);
+        }
+
         Flush();
     }
 
@@ -255,13 +276,19 @@ internal sealed class DialogWatch : IDisposable
     private readonly ManualResetEventSlim _stop = new();
 
     /// <summary>The messages read so far, in order.</summary>
-    public List<string> Texts() { lock (_texts) return new List<string>(_texts); }
+    public List<string> Texts()
+    {
+        lock (_texts)
+        {
+            return new List<string>(_texts);
+        }
+    }
 
     public DialogWatch()
     {
         // Not joined on Dispose: the UI thread must never wait on a poll that may be sending
         // its windows a message.
-        new Thread(() => { while (!_stop.Wait(50)) AnswerOpenDialogs(); }) { IsBackground = true }.Start();
+        new Thread(() => { while (!_stop.Wait(50)) { AnswerOpenDialogs(); } }) { IsBackground = true }.Start();
     }
 
     private void AnswerOpenDialogs()
@@ -269,9 +296,16 @@ internal sealed class DialogWatch : IDisposable
         EnumThreadWindows(_thread, (hwnd, _) =>
         {
             // Answered once: the posted OK may not have closed it by the next poll.
-            if (ClassOf(hwnd) != "#32770" || !IsWindowVisible(hwnd) || !_answered.Add(hwnd)) return true;
+            if (ClassOf(hwnd) != "#32770" || !IsWindowVisible(hwnd) || !_answered.Add(hwnd))
+            {
+                return true;
+            }
+
             var text = TextOf(GetDlgItem(hwnd, 0xFFFF), 2048);   // the message's static
-            lock (_texts) _texts.Add(text);
+            lock (_texts)
+            {
+                _texts.Add(text);
+            }
             // A click on its first button (OK on an OK-only box), by the button's own id: on an
             // OK-only box that id is IDCANCEL, and a WM_COMMAND with IDOK is ignored - even
             // though DM_GETDEFID reports IDOK.
@@ -289,7 +323,11 @@ internal sealed class DialogWatch : IDisposable
         var found = new List<string>();
         EnumThreadWindows(thread, (hwnd, _) =>
         {
-            if (!IsWindowVisible(hwnd)) return true;
+            if (!IsWindowVisible(hwnd))
+            {
+                return true;
+            }
+
             found.Add($"{ClassOf(hwnd)} \"{TextOf(hwnd, 256)}\" {TextOf(GetDlgItem(hwnd, 0xFFFF), 2048)}".TrimEnd());
             return true;
         }, IntPtr.Zero);

@@ -34,8 +34,14 @@ public class LockControllerTests
             bool swallowed = Controller.OnKeyboard(vk, isDown, ours: false, injected: injected);
             if (!swallowed)
             {
-                if (isDown) OsDown.Add(Keys.Normalize(vk));
-                else OsDown.Remove(Keys.Normalize(vk));
+                if (isDown)
+                {
+                    OsDown.Add(Keys.Normalize(vk));
+                }
+                else
+                {
+                    OsDown.Remove(Keys.Normalize(vk));
+                }
             }
             return swallowed;
         }
@@ -93,7 +99,11 @@ public class LockControllerTests
         h.Send(L, true);
         Assert.True(h.Controller.IsLocked);
 
-        for (int i = 0; i < 5; i++) h.Send(L, true); // the OS repeating the held key
+        for (int i = 0; i < 5; i++)
+        {
+            h.Send(L, true); // the OS repeating the held key
+        }
+
         Assert.True(h.Controller.IsLocked);
     }
 

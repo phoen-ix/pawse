@@ -50,11 +50,21 @@ public static class Keys
         if (name.Length == 1)
         {
             char c = name[0];
-            if (c is >= 'A' and <= 'Z') return c;             // 'A'..'Z' == 0x41..0x5A
-            if (c is >= '0' and <= '9') return c;             // '0'..'9' == 0x30..0x39
+            if (c is >= 'A' and <= 'Z')
+            {
+                return c;             // 'A'..'Z' == 0x41..0x5A
+            }
+
+            if (c is >= '0' and <= '9')
+            {
+                return c;             // '0'..'9' == 0x30..0x39
+            }
         }
         if (name.Length >= 2 && name[0] == 'F' && int.TryParse(name.AsSpan(1), out int fn) && fn is >= 1 and <= 24)
+        {
             return 0x70 + (fn - 1);                            // F1..F24 == 0x70..0x87
+        }
+
         return null;
     }
 
@@ -82,7 +92,10 @@ public static class Keys
         foreach (var n in names)
         {
             var vk = NameToVk(n);
-            if (vk.HasValue) set.Add(Normalize(vk.Value));
+            if (vk.HasValue)
+            {
+                set.Add(Normalize(vk.Value));
+            }
         }
         return set;
     }
@@ -94,7 +107,10 @@ public static class Keys
         foreach (var part in text.Split('+', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             var vk = NameToVk(part);
-            if (vk.HasValue) list.Add(VkToName(Normalize(vk.Value)));
+            if (vk.HasValue)
+            {
+                list.Add(VkToName(Normalize(vk.Value)));
+            }
         }
         return list;
     }
@@ -106,10 +122,26 @@ public static class Keys
     /// space.</summary>
     public static char? TryVkToChar(int vk)
     {
-        if (vk is >= 'A' and <= 'Z') return (char)('a' + (vk - 'A'));
-        if (vk is >= '0' and <= '9') return (char)vk;
-        if (vk is >= VK_NUMPAD0 and <= VK_NUMPAD9) return (char)('0' + (vk - VK_NUMPAD0));
-        if (vk == VK_SPACE) return ' ';
+        if (vk is >= 'A' and <= 'Z')
+        {
+            return (char)('a' + (vk - 'A'));
+        }
+
+        if (vk is >= '0' and <= '9')
+        {
+            return (char)vk;
+        }
+
+        if (vk is >= VK_NUMPAD0 and <= VK_NUMPAD9)
+        {
+            return (char)('0' + (vk - VK_NUMPAD0));
+        }
+
+        if (vk == VK_SPACE)
+        {
+            return ' ';
+        }
+
         return null;
     }
 
@@ -119,12 +151,19 @@ public static class Keys
     /// complete. Empty text is not usable.</summary>
     public static bool IsTypeableLockphrase(string? text)
     {
-        if (string.IsNullOrEmpty(text)) return false;
+        if (string.IsNullOrEmpty(text))
+        {
+            return false;
+        }
+
         foreach (char ch in text)
         {
             char c = char.ToLowerInvariant(ch);
             bool ok = (c is >= 'a' and <= 'z') || (c is >= '0' and <= '9') || c == ' ';
-            if (!ok) return false;
+            if (!ok)
+            {
+                return false;
+            }
         }
         return true;
     }

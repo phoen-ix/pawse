@@ -44,10 +44,18 @@ public sealed class KeyboardHook : IDisposable
     public bool Reinstall()
     {
         IntPtr fresh = Hook();
-        if (fresh == IntPtr.Zero) return false;   // keep whatever we had
+        if (fresh == IntPtr.Zero)
+        {
+            return false;   // keep whatever we had
+        }
+
         IntPtr old = _hook;
         _hook = fresh;
-        if (old != IntPtr.Zero) NativeMethods.UnhookWindowsHookEx(old);
+        if (old != IntPtr.Zero)
+        {
+            NativeMethods.UnhookWindowsHookEx(old);
+        }
+
         return true;
     }
 
@@ -76,7 +84,9 @@ public sealed class KeyboardHook : IDisposable
                     bool ours = extra == NativeMethods.PAWSE_MAGIC;
                     bool injected = (flags & NativeMethods.LLKHF_INJECTED) != 0;
                     if (_controller.OnKeyboard(vk, isDown, ours, injected))
+                    {
                         return 1;
+                    }
                 }
                 catch (Exception ex)
                 {

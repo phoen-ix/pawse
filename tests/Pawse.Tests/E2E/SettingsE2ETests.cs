@@ -136,7 +136,11 @@ public sealed class SettingsE2ETests : IDisposable
         using var dialogs = new DialogWatch();
         Page(h.Window, page);
         // The paw's own options only show with the paw style picked.
-        if (page == "Lock popup") Select(h.Window.RbStylePaw);
+        if (page == "Lock popup")
+        {
+            Select(h.Window.RbStylePaw);
+        }
+
         var box = Box(h.Window, label);
         Assert.True(box.IsVisible, $"\"{label}\" is not on screen");
         Assert.Equal(before, box.IsChecked);
@@ -450,7 +454,10 @@ public sealed class SettingsE2ETests : IDisposable
         h.Window.CmbDisplayMode.SelectedIndex = 1;
         Flush();
         foreach (var box in h.Window.PnlDisplays.Children.OfType<System.Windows.Controls.CheckBox>())
+        {
             Check(box, false);
+        }
+
         Save(h.Window);
 
         Assert.False(cfg.Overlay.Enabled);
@@ -468,7 +475,10 @@ public sealed class SettingsE2ETests : IDisposable
         h.Window.CmbDisplayMode.SelectedIndex = 1;
         Flush();
         foreach (var box in h.Window.PnlDisplays.Children.OfType<System.Windows.Controls.CheckBox>())
+        {
             Check(box, true);
+        }
+
         Save(h.Window);
 
         Assert.True(cfg.Overlay.AllDisplays);
@@ -593,7 +603,10 @@ public sealed class SettingsE2ETests : IDisposable
         cfg.SystemBlock.WinLock = true;
         var h = Open(cfg, DeploymentMode.Portable);
         foreach (var label in new[] { "Start Pawse when I sign in to Windows" })
+        {
             Assert.False(Box(h.Window, label).IsEnabled);
+        }
+
         Assert.Equal(Visibility.Visible, h.Window.LblAutostartPortable.Visibility);
         Page(h.Window, "Locking");
         Assert.False(Box(h.Window, "Block Win+L (lock-screen shortcut)").IsEnabled);

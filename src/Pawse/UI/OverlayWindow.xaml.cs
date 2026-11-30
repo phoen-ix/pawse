@@ -133,7 +133,9 @@ public partial class OverlayWindow : Window
         // concludes Pawse is broken, or worse, feels locked out).
         var parts = new List<string>();
         if (cfg.Unlock.Chord.Enabled && Keys.ParseChord(cfg.Unlock.Chord.Keys).Count > 0)
+        {
             parts.Add($"press {Keys.ChordToText(cfg.Unlock.Chord.Keys)}");
+        }
         // Only advertise the lockphrase if every character can register through the hook
         // (a-z, 0-9, space). Whether to print the phrase itself is the user's call
         // (Overlay.ShowLockphrase): Pawse is a cat lock, and the tray already unlocks for
@@ -146,9 +148,15 @@ public partial class OverlayWindow : Window
                 : "type your lockphrase");
         }
         if (cfg.Unlock.MouseHold.Enabled && !cfg.General.BlockMouse)
+        {
             parts.Add(pawStyle ? "hold the paw" : "hold the button below");
+        }
+
         if (parts.Count > 0)
+        {
             return "To unlock: " + string.Join(", or ", parts) + ".";
+        }
+
         return cfg.Unlock.Timer.Enabled && cfg.Unlock.Timer.Seconds > 0
             ? "Unlocks automatically."
             : "To unlock: use the tray icon.";
@@ -157,7 +165,11 @@ public partial class OverlayWindow : Window
     public void ShowLocked()
     {
         Configure(_cfg);
-        if (!IsVisible) Show();
+        if (!IsVisible)
+        {
+            Show();
+        }
+
         PositionOnMonitor();
         Topmost = true;
     }
@@ -165,12 +177,19 @@ public partial class OverlayWindow : Window
     public void HideLocked()
     {
         CancelHold();
-        if (IsVisible) Hide();
+        if (IsVisible)
+        {
+            Hide();
+        }
     }
 
     private void StartHold()
     {
-        if (!_holdUsable) return;
+        if (!_holdUsable)
+        {
+            return;
+        }
+
         _holding = true;
         _holdStart = DateTime.UtcNow;
         _holdTimer.Start();
@@ -186,7 +205,11 @@ public partial class OverlayWindow : Window
 
     private void HoldTick(object? sender, EventArgs e)
     {
-        if (!_holding) return;
+        if (!_holding)
+        {
+            return;
+        }
+
         double elapsed = (DateTime.UtcNow - _holdStart).TotalMilliseconds;
         double need = Math.Max(1, _cfg.Unlock.MouseHold.HoldMs);
         double frac = Math.Min(1.0, elapsed / need);
@@ -209,7 +232,10 @@ public partial class OverlayWindow : Window
         try
         {
             var screens = System.Windows.Forms.Screen.AllScreens;
-            if (screens.Length == 0) return;
+            if (screens.Length == 0)
+            {
+                return;
+            }
 
             int idx = Math.Clamp(TargetDisplay, 0, screens.Length - 1);
             var b = screens[idx].Bounds; // physical pixels (per-monitor-v2 aware)

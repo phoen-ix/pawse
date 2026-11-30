@@ -129,7 +129,10 @@ public sealed class LockController
                 : null;
             // Re-bound mid-lock (Settings → Apply): a brand-new matcher is armed, so if the
             // new chord happens to be held right now, the next autorepeat would unlock.
-            if (_isLocked) _unlockChord?.Prime(_pressed);
+            if (_isLocked)
+            {
+                _unlockChord?.Prime(_pressed);
+            }
         }
     }
 
@@ -148,7 +151,10 @@ public sealed class LockController
         // is a public constant any process could stamp on SendInput, so it buys
         // exactly what Pawse injects (modifier key-UPs) and nothing else; tagged
         // key-downs or non-modifier keys are treated like any other input.
-        if (ours && !isDown && Input.IsClearedModifier(vk)) return false;
+        if (ours && !isDown && Input.IsClearedModifier(vk))
+        {
+            return false;
+        }
 
         // A recorder is open: the key belongs to it and to nothing else. Deliberately ahead of
         // the _gate bookkeeping - these keys are swallowed, so no window ever sees them and
@@ -190,7 +196,10 @@ public sealed class LockController
             // Ctrl of a Ctrl+L would be gone by the time L arrives, and no multi-key chord
             // could ever complete. While locked, our own down/up record is the only truth;
             // phantoms are healed by ForgetHeldKeys when the input desktop comes back.
-            if (!_isLocked) PruneReleased(exceptNv: nv);
+            if (!_isLocked)
+            {
+                PruneReleased(exceptNv: nv);
+            }
 
             if (_isLocked)
             {
@@ -221,13 +230,18 @@ public sealed class LockController
                 // lock hotkey), let its key-UP through so the system sees the release -
                 // otherwise that modifier stays stuck (its real up would be swallowed here).
                 if (!isDown && _leakedDown.Remove(vk))
+                {
                     return false;
+                }
                 // An on-screen / touch keyboard reaches the hook as injected input. Unless
                 // the user asked for that to be blocked too, don't swallow it - the lock is
                 // about the hardware keyboard. Everything above still ran, so Ctrl+L tapped
                 // on the on-screen keyboard unlocks exactly like the physical one.
                 if (injected && !Config.General.BlockScreenKeyboard)
+                {
                     return false;
+                }
+
                 return true;
             }
 
@@ -245,15 +259,29 @@ public sealed class LockController
 
             // Unlocked pass-through: remember which physical keys the app has seen go
             // down, so we can release them if we lock mid-combo (see _leakedDown).
-            if (isDown) _leakedDown.Add(vk); else _leakedDown.Remove(vk);
+            if (isDown)
+            {
+                _leakedDown.Add(vk);
+            }
+            else
+            {
+                _leakedDown.Remove(vk);
+            }
+
             return false;
         }
     }
 
     public void Toggle()
     {
-        if (_isLocked) Disengage("toggle");
-        else Engage("toggle");
+        if (_isLocked)
+        {
+            Disengage("toggle");
+        }
+        else
+        {
+            Engage("toggle");
+        }
     }
 
     /// <summary>Lock, from anywhere but the hook callback (tray, StartLocked, tests). Reconciles
@@ -265,7 +293,11 @@ public sealed class LockController
     {
         lock (_gate)
         {
-            if (_isLocked) return;
+            if (_isLocked)
+            {
+                return;
+            }
+
             PruneReleased(exceptNv: -1);
             EngageCore(source);
         }
@@ -281,7 +313,11 @@ public sealed class LockController
     /// this directly, everyone else goes through <see cref="Engage"/>.</summary>
     private void EngageCore(string source)
     {
-        if (_isLocked) return;
+        if (_isLocked)
+        {
+            return;
+        }
+
         _isLocked = true;
         // Held and stale are logged because between them they decide whether the unlock
         // chord can match at all: the chord matches EXACTLY, so a phantom left in
@@ -292,7 +328,9 @@ public sealed class LockController
         _staleReported.Clear();
         _staleSinceEngage.UnionWith(_pressed); // their autorepeat must not feed the matchers
         if (_staleSinceEngage.Count > 0)
+        {
             Log.Info($"lock: ignoring repeats of {Describe(_staleSinceEngage)} until released");
+        }
         // _pressed is NOT cleared: it is what the user is physically holding, and while
         // locked nothing else can tell us (see the pruning note in OnKeyboard). Priming
         // the chord instead of resetting it is what keeps a held Ctrl+L from unlocking
@@ -309,7 +347,11 @@ public sealed class LockController
     {
         lock (_gate)
         {
-            if (!_isLocked) return;
+            if (!_isLocked)
+            {
+                return;
+            }
+
             _isLocked = false;
             Log.Info($"UNLOCK ({source})");
             // Re-arm the lock hotkey against what is held right now. Its edge latch was set by
@@ -344,7 +386,11 @@ public sealed class LockController
     {
         lock (_gate)
         {
-            if (_pressed.Count == 0 && _staleSinceEngage.Count == 0) return;
+            if (_pressed.Count == 0 && _staleSinceEngage.Count == 0)
+            {
+                return;
+            }
+
             Log.Info($"forgetting held keys: held={Describe(_pressed)} stale={Describe(_staleSinceEngage)}");
             _pressed.Clear();
             _staleSinceEngage.Clear();
@@ -372,14 +418,19 @@ public sealed class LockController
         _pressed.RemoveWhere(_prunePredicate);
         // Empty on every unlocked event (Engage fills it, Disengage/ForgetHeldKeys clear
         // it, all under _gate) - skip the scan rather than prove it forever.
-        if (_staleSinceEngage.Count > 0) _staleSinceEngage.RemoveWhere(_prunePredicate);
+        if (_staleSinceEngage.Count > 0)
+        {
+            _staleSinceEngage.RemoveWhere(_prunePredicate);
+        }
     }
 
     private static bool PhysicallyDown(int nv)
     {
         if (nv == Keys.VK_LWIN) // both Win keys normalize onto VK_LWIN
+        {
             return (NativeMethods.GetAsyncKeyState(Keys.VK_LWIN) & 0x8000) != 0
                 || (NativeMethods.GetAsyncKeyState(Keys.VK_RWIN) & 0x8000) != 0;
+        }
         // Generic VK_SHIFT/VK_CONTROL/VK_MENU are valid GetAsyncKeyState queries
         // (they report "either side down"), matching how Normalize folds them.
         return (NativeMethods.GetAsyncKeyState(nv) & 0x8000) != 0;

@@ -55,7 +55,11 @@ public static class QuitSignal
                 // that has already shut down. Losing the request beats crashing on it.
                 (_, timedOut) =>
                 {
-                    if (timedOut) return;
+                    if (timedOut)
+                    {
+                        return;
+                    }
+
                     try { onQuit(); }
                     catch (Exception ex) { Log.Error("quit channel callback", ex); }
                 },
@@ -82,8 +86,14 @@ public static class QuitSignal
         try
         {
             if (!EventWaitHandle.TryOpenExisting(eventName, out var handle))
+            {
                 return QuitRequest.NoListener;
-            using (handle) return handle.Set() ? QuitRequest.Delivered : QuitRequest.NoListener;
+            }
+
+            using (handle)
+            {
+                return handle.Set() ? QuitRequest.Delivered : QuitRequest.NoListener;
+            }
         }
         catch (UnauthorizedAccessException)
         {

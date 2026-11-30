@@ -2,9 +2,9 @@ using System.Windows.Input;
 // This project enables both WPF and WinForms, so these names are ambiguous with
 // their System.Windows.Forms twins (cf. the aliases in GlobalUsings.cs). Pin the
 // WPF meanings for this file.
-using TextBox = System.Windows.Controls.TextBox;
-using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 using Cursors = System.Windows.Input.Cursors;
+using KeyEventArgs = System.Windows.Input.KeyEventArgs;
+using TextBox = System.Windows.Controls.TextBox;
 
 namespace Pawse.UI;
 
@@ -97,16 +97,33 @@ public sealed class ChordBox : TextBox
     protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
     {
         base.OnLostKeyboardFocus(e);
-        if (!_capturing) return;
-        if (_captured.Count > 0 && _rejected is null) CommitCapture();
-        else CancelCapture();
+        if (!_capturing)
+        {
+            return;
+        }
+
+        if (_captured.Count > 0 && _rejected is null)
+        {
+            CommitCapture();
+        }
+        else
+        {
+            CancelCapture();
+        }
     }
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
-        if (!_capturing) return;            // not capturing: leave normal behaviour (Tab nav, etc.)
+        if (!_capturing)
+        {
+            return;            // not capturing: leave normal behaviour (Tab nav, etc.)
+        }
+
         e.Handled = true;                   // capturing: swallow so keys don't navigate/Save/open Alt-menu
-        if (e.IsRepeat) return;
+        if (e.IsRepeat)
+        {
+            return;
+        }
 
         // Alt/F10 arrive as Key.System. When the Text Services Framework is in the way -
         // notably in an elevated process, where UIPI keeps it from reaching ctfmon - keys
@@ -138,7 +155,11 @@ public sealed class ChordBox : TextBox
         }
 
         int vk = KeyInterop.VirtualKeyFromKey(key);
-        if (vk == 0) return;                                  // Key.None / IME / dead keys
+        if (vk == 0)
+        {
+            return;                                  // Key.None / IME / dead keys
+        }
+
         string name = Keys.VkToName(Keys.Normalize(vk));
         if (Keys.NameToVk(name) == null)
         {
@@ -160,7 +181,11 @@ public sealed class ChordBox : TextBox
 
     protected override void OnPreviewKeyUp(KeyEventArgs e)
     {
-        if (!_capturing) return;
+        if (!_capturing)
+        {
+            return;
+        }
+
         e.Handled = true;
         if (_rejected is not null)
         {
@@ -168,14 +193,22 @@ public sealed class ChordBox : TextBox
             MoveFocusAway();
             return;
         }
-        if (_captured.Count == 0) return;                     // nothing captured yet - keep waiting
+        if (_captured.Count == 0)
+        {
+            return;                     // nothing captured yet - keep waiting
+        }
+
         CommitCapture();
         MoveFocusAway();
     }
 
     private void BeginCapture()
     {
-        if (_capturing) return;
+        if (_capturing)
+        {
+            return;
+        }
+
         if (IsRecordingBlocked?.Invoke() == true)
         {
             RecordBlocked?.Invoke(this, EventArgs.Empty);

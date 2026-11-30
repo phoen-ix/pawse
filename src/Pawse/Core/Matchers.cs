@@ -74,21 +74,40 @@ public sealed class LockphraseMatcher
         int k = 0;
         for (int i = 1; i < _text.Length; i++)
         {
-            while (k > 0 && _text[i] != _text[k]) k = _fail[k - 1];
-            if (_text[i] == _text[k]) k++;
+            while (k > 0 && _text[i] != _text[k])
+            {
+                k = _fail[k - 1];
+            }
+
+            if (_text[i] == _text[k])
+            {
+                k++;
+            }
+
             _fail[i] = k;
         }
     }
 
     public bool Feed(char c)
     {
-        if (_text.Length == 0) return false;
+        if (_text.Length == 0)
+        {
+            return false;
+        }
+
         c = char.ToLowerInvariant(c);
 
         if (_resetOnWrong)
         {
-            while (_i > 0 && c != _text[_i]) _i = _fail[_i - 1];
-            if (c == _text[_i]) _i++;
+            while (_i > 0 && c != _text[_i])
+            {
+                _i = _fail[_i - 1];
+            }
+
+            if (c == _text[_i])
+            {
+                _i++;
+            }
         }
         else if (c == _text[_i])
         {

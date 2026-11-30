@@ -68,7 +68,9 @@ public static class Log
         {
             // Keep the log small: start fresh if it grew past ~1 MB.
             if (_path != null && File.Exists(_path) && new FileInfo(_path).Length > 1_000_000)
+            {
                 File.Delete(_path);
+            }
         }
         catch { /* logging must never throw */ }
 
@@ -88,7 +90,10 @@ public static class Log
             if (!string.IsNullOrEmpty(p))
             {
                 var d = Path.GetDirectoryName(p);
-                if (!string.IsNullOrEmpty(d)) return d;
+                if (!string.IsNullOrEmpty(d))
+                {
+                    return d;
+                }
             }
         }
         catch { /* ignore */ }
@@ -152,7 +157,10 @@ public static class Log
         // A portable copy writes nothing outside its own folder - not even when that folder
         // turns out to be read-only. It then runs on settings it cannot save and says so
         // (App.ApplyConfigChange), rather than leave a %APPDATA%\Pawse behind.
-        if (mode == DeploymentMode.Portable) return exeDir;
+        if (mode == DeploymentMode.Portable)
+        {
+            return exeDir;
+        }
 
         // An existing pawse.json decides first: the writability probe depends on the
         // process token, so an elevated relaunch from e.g. Program Files would
@@ -166,10 +174,18 @@ public static class Log
         // places have one, %APPDATA% wins because every token can write it.
         try
         {
-            if (fileExists(Path.Combine(appDataDir, "pawse.json"))) return appDataDir;
+            if (fileExists(Path.Combine(appDataDir, "pawse.json")))
+            {
+                return appDataDir;
+            }
+
             if (fileExists(Path.Combine(exeDir, "pawse.json")))
             {
-                if (canWrite(exeDir)) return exeDir;
+                if (canWrite(exeDir))
+                {
+                    return exeDir;
+                }
+
                 adoptExeConfig = true;
                 return appDataDir;
             }
@@ -214,7 +230,10 @@ public static class Log
     private static void Write(string level, string msg)
     {
         // Decided and off: nothing is kept. Before the decision, lines are buffered - see Init.
-        if (_decided && !_enabled) return;
+        if (_decided && !_enabled)
+        {
+            return;
+        }
         // Timestamp at enqueue time so lines stay ordered even though the write is deferred.
         var line = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} {level,-5} {msg}";
         try { System.Diagnostics.Debug.WriteLine(line); } catch { /* ignore */ }
@@ -228,7 +247,10 @@ public static class Log
         {
             try
             {
-                if (_path != null) File.AppendAllText(_path, line + Environment.NewLine);
+                if (_path != null)
+                {
+                    File.AppendAllText(_path, line + Environment.NewLine);
+                }
             }
             catch { /* logging must never throw */ }
         }
