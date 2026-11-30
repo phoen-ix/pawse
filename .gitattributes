@@ -1,16 +1,21 @@
-# Line endings are a property of this repo, not of the machine that cloned it.
-#
-# Without this, a Windows clone (core.autocrlf defaults to true there, including on the
-# GitHub Actions windows runners) checks every source file out as CRLF, while .editorconfig
-# asks for LF - so `dotnet format --verify-no-changes` fails on every line of every file,
-# on Windows only, with a tree nobody touched. Pin it here and the two agree everywhere.
+# Fleet baseline (~/repos/.fleet/templates/gitattributes, STANDARDS.md). Repo-specific lines go below the marker.
 * text=auto eol=lf
 
-# Batch is CRLF's native habitat - a label or goto can misbehave with bare LF.
-*.bat text eol=crlf
+*.sln  text eol=crlf
+*.nsi  text eol=crlf
+*.nsh  text eol=crlf
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
 
-# Never munge these.
-*.ico binary
-*.png binary
-*.exe binary
-*.zip binary
+*.png   binary
+*.jpg   binary
+*.gif   binary
+*.ico   binary
+*.webp  binary
+*.woff2 binary
+*.exe   binary
+*.dll   binary
+*.zip   binary
+
+# --- repo-specific lines below ---

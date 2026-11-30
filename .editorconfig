@@ -1,3 +1,31 @@
+# Fleet baseline (~/repos/.fleet/templates/editorconfig, STANDARDS.md). Repos append sections for their own
+# languages below the marker line; everything above it stays identical across repos.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+[*.{py,cs,go,rs,gd}]
+indent_size = 4
+
+[{Makefile,*.mk,go.mod,*.go}]
+indent_style = tab
+
+[*.{nsi,nsh,bat,cmd,ps1,sln}]
+end_of_line = crlf
+
+[*.md]
+trim_trailing_whitespace = false
+max_line_length = off
+
+# --- repo-specific sections below ---
+
 # Pins what `dotnet format --verify-no-changes --severity warn` (ci.yml) enforces.
 #
 # Without this file dotnet format falls back to the SDK's built-in defaults, which move
@@ -9,25 +37,8 @@
 # describe what the code already is, so the gate stays a formatting check rather than a
 # lint that has to be argued with. Add a severity here only together with the pass that
 # makes the tree satisfy it.
-
-root = true
-
-[*]
-charset = utf-8
-end_of_line = lf
-indent_style = space
-indent_size = 4
-insert_final_newline = true
-trim_trailing_whitespace = true
-
-[*.{yml,yaml,json,md}]
-indent_size = 2
-
-[*.md]
-# Two trailing spaces are a hard line break in Markdown.
-trim_trailing_whitespace = false
-
 [*.{cs,xaml}]
 # Matches the tree as it stands: file-scoped namespaces, no BOM, LF, final newline.
 # Verified across every tracked .cs/.xaml at the time of the .NET 10 upgrade.
+indent_size = 4
 csharp_style_namespace_declarations = file_scoped
