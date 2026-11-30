@@ -28,7 +28,7 @@ bash scripts/e2e.sh [playwright args]                        # e2e: site everywh
 - **Every push to main can cut a release** (`.github/workflows/release.yml`). It reads the
   commit SUBJECTS since the newest `vX.Y.Z` tag: `fix:` -> patch, `feat:` -> minor, `type!:` or
   a `BREAKING CHANGE:` footer -> major, anything else (`docs:`, `chore:`, `ci:`, `test:`) ->
-  no release. Pick the prefix with that in mind; Dependabot uses `ci:`/`chore:` on purpose.
+  no release. Pick the prefix with that in mind.
   A release builds the zips + three installers, tags, publishes, then commits
   `web/site/latest.json` (the update feed) back to main.
 - **Never write the skip-ci marker verbatim in a commit message** - GitHub honours it anywhere
