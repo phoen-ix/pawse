@@ -2,3 +2,6 @@
 
 # style: braces on every if and sorted usings (dotnet format)
 d153e1ee3f4288298a81f3a69c059da91fbc2d20
+
+# style: format e2e/ with Prettier (fleet .prettierrc, width 120)
+9a0dded10e05d945c5ca564483f2be08ffe6e07d
