@@ -14,6 +14,7 @@
 ; ensures the .NET 11 Desktop Runtime (via winget, else points to the download page).
 
 Unicode true
+SetCompressor /SOLID lzma
 
 !ifndef VERSION
   !define VERSION "0.0.0"
