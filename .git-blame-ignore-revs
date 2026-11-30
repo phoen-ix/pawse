@@ -1,0 +1,4 @@
+# Commits that only reformat; git blame skips them (git config blame.ignoreRevsFile .git-blame-ignore-revs)
+
+# style: braces on every if and sorted usings (dotnet format)
+d153e1ee3f4288298a81f3a69c059da91fbc2d20
