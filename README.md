@@ -204,7 +204,8 @@ built-in updater) has its own build script and notes in
 `scripts/e2e.sh` runs the website's Playwright suite (`e2e/tests/`) and,
 on Windows, the app's UI suite (`tests/Pawse.Tests/E2E/`, which drives the real windows and
 the tray icon). What each covers is mapped in [`e2e/COVERAGE.md`](e2e/COVERAGE.md); CI runs
-both in the `e2e` job.
+both in the `e2e` job. The suite's own checks (ESLint, TypeScript, Prettier):
+`cd e2e && npm run lint && npm run typecheck && npm run format:check`.
 
 ### Releases
 

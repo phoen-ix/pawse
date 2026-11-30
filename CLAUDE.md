@@ -13,6 +13,7 @@ dotnet test tests/Pawse.Tests/Pawse.Tests.csproj -c Release  # Windows only
 fleet check pawse                                            # build, NSIS compile, format, audit
 bash scripts/docs-screenshots.sh [outdir]                    # docs tour, see docs/screenshots/README.md
 bash scripts/e2e.sh [playwright args]                        # e2e: site everywhere, app UI on Windows
+(cd e2e && npm run lint && npm run typecheck && npm run format:check)  # e2e/: ESLint, tsc, Prettier
 ```
 
 ## Invariants
