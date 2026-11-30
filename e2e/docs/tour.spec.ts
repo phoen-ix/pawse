@@ -14,7 +14,7 @@ mkdirSync(OUT, { recursive: true });
 
 let pageErrors: Error[] = [];
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(({ page }) => {
   pageErrors = [];
   page.on('pageerror', (e) => pageErrors.push(e));
 });
@@ -33,7 +33,9 @@ async function shoot(page: Page, name: string, crop?: { x: number; width: number
   // every PNG incompressible noise - megabytes instead of a few hundred KB.
   await page.addStyleTag({ content: 'body::after { display: none }' });
   await page.evaluate(() => document.fonts.ready);
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+  });
   await page.mouse.move(0, 0);
   let clip: { x: number; y: number; width: number; height: number } | undefined;
   if (crop) {

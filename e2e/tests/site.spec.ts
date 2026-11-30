@@ -15,7 +15,7 @@ async function guard(page: Page): Promise<string[]> {
   const problems: string[] = [];
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   page.on('response', (r) => {
-    if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`);
+    if (r.status() >= 400) problems.push(`${String(r.status())} ${r.url()}`);
   });
   await page.route(/^https?:\/\/(?!127\.0\.0\.1[:/])/, (route) => {
     problems.push(`off-site request: ${route.request().url()}`);
@@ -198,7 +198,7 @@ test.describe('search engines', () => {
 
   test('every page in the sitemap exists', async ({ request }) => {
     const xml = await (await request.get('/sitemap.xml')).text();
-    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname);
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1] ?? '').pathname);
     expect(locs).toEqual(['/', '/privacy.html']);
     for (const path of locs) expect((await request.get(path)).status(), path).toBe(200);
   });
