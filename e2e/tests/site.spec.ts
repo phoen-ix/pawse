@@ -71,7 +71,7 @@ test.describe('home', () => {
       ['download', 'Download'],
       ['limits', "What it can't block"],
       ['questions', 'Questions'],
-    ]) {
+    ] as const) {
       await expect(page.getByRole('heading', { level: 2, name })).toHaveAttribute('id', id)
       await expect(page.getByRole('region', { name })).toBeVisible()
     }
@@ -86,7 +86,7 @@ test.describe('home', () => {
       ['Lockphrase', 'off'],
       ['Hold to unlock', 'on · ~1.2 s'],
       ['Auto timer', 'off'],
-    ]) {
+    ] as const) {
       await expect(rows.filter({ hasText: name }).locator('.chip')).toHaveText(chip)
     }
     await expect(rows).toHaveCount(4)
@@ -135,7 +135,7 @@ test.describe('home', () => {
     const ld = await page.locator('script[type="application/ld+json"]').textContent()
     const graph = JSON.parse(ld!)['@graph'] as { '@type': string; downloadUrl?: string }[]
     expect(graph.map((n) => n['@type'])).toEqual(['WebSite', 'SoftwareApplication'])
-    expect(graph[1].downloadUrl).toBe(RELEASES)
+    expect(graph[1]?.downloadUrl).toBe(RELEASES)
   })
 })
 
@@ -181,7 +181,7 @@ test.describe('update feed', () => {
       'portable.min': `Pawse-${feed.version}-min.zip`,
     }
     for (const [key, file] of Object.entries(assets)) {
-      const [group, build] = key.split('.')
+      const [group, build] = key.split('.') as [string, string]
       const asset = feed[group][build]
       expect(asset.url, key).toBe(base + file)
       expect(asset.sha256, key).toMatch(/^[0-9a-f]{64}$/)
@@ -198,7 +198,7 @@ test.describe('search engines', () => {
 
   test('every page in the sitemap exists', async ({ request }) => {
     const xml = await (await request.get('/sitemap.xml')).text()
-    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname)
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname)
     expect(locs).toEqual(['/', '/privacy.html'])
     for (const path of locs) expect((await request.get(path)).status(), path).toBe(200)
   })
