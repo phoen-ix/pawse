@@ -15,9 +15,10 @@ concurrency:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: windows-2025
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -63,8 +64,9 @@ jobs:
   # scripts/docs-screenshots.sh skips the app half, which the build job above runs.
   site-tour:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -83,9 +85,10 @@ jobs:
   # Playwright specs, then the app's UI suite (tests/Pawse.Tests/E2E, Category=E2E), which
   # drives the real windows and the tray icon - hence Windows.
   e2e:
-    runs-on: windows-latest
+    runs-on: windows-2025
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -121,8 +124,9 @@ jobs:
   # installer-smoke below is the job that runs a real one.
   installer:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install NSIS
         run: sudo apt-get update && sudo apt-get install -y nsis
@@ -151,14 +155,15 @@ jobs:
   # (packaging/README.md warns they must be changed together). The channel is asserted by
   # TIMING - see Wait-PawseGone in the helper script.
   installer-smoke:
-    runs-on: windows-latest
+    runs-on: windows-2025
+    timeout-minutes: 30
     env:
       UNINST_KEY_USER: HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Pawse
       # The installer is a 32-bit NSIS exe, so its per-machine entry lands in the WOW6432Node
       # view - which is also where UpdateCheck.ReadValue looks for it.
       UNINST_KEY_MACHINE: HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Pawse
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -430,9 +435,10 @@ jobs:
   #     from the marker in Software\Pawse (the same exemption), which is all an MSIX has in
   #     place of an uninstaller's sweep.
   store:
-    runs-on: windows-latest
+    runs-on: windows-2025
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:

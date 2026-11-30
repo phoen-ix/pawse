@@ -112,6 +112,6 @@ The privacy page ([`web/site/privacy.html`](../../web/site/privacy.html)).
   `DOCS_SCREENSHOT_DIR` is set, so a plain `dotnet test` skips it.
 
 The committed set comes from the **docs-screenshots** workflow (Actions → docs-screenshots →
-Run workflow, on `windows-latest`): download its `docs-screenshots` artifact, unzip it here,
+Run workflow, on `windows-2025`): download its `docs-screenshots` artifact, unzip it here,
 optimise with `oxipng -o 4 --strip safe *.png`, check the diff, commit. `ci.yml` runs both
 halves on every push as a render check and throws the PNGs away.

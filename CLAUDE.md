@@ -19,7 +19,7 @@ bash scripts/e2e.sh [playwright args]                        # e2e: site everywh
 
 - **Build and run only on Windows.** Linux compiles (type-check) via `EnableWindowsTargeting`;
   the exe, the tests and the app screenshots need the WindowsDesktop runtime, so they run on
-  the `windows-latest` CI jobs. `fleet check` reports the test step as skipped.
+  the `windows-2025` CI jobs. `fleet check` reports the test step as skipped.
 - **Format gate:** CI fails on `dotnet format --verify-no-changes --severity warn`. Run it
   before committing. `TreatWarningsAsErrors` is on in both projects.
 - **Build settings** come from `Directory.Build.Common.props`, a `fleet-copy` of WinLogRotate's:
@@ -57,7 +57,7 @@ default 25950; fleet runs use 25950-25959) and runs the Playwright tour in `e2e/
 package: `npm ci` + `npx playwright install chromium`); on Windows it also runs
 `tests/Pawse.Tests/DocsScreenshotTests.cs` (trait `Category=Docs`, skipped unless
 `DOCS_SCREENSHOT_DIR` is set). The committed PNGs come from the manual
-`docs-screenshots.yml` workflow (windows-latest); ci.yml runs both halves as a render check.
+`docs-screenshots.yml` workflow (windows-2025); ci.yml runs both halves as a render check.
 No Docker anywhere in this repo.
 
 ## E2E

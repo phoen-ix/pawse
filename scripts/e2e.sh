@@ -10,7 +10,7 @@
 # ARTIFACTS: server log, site.log, Playwright results/traces/report, app.log (default: a temp dir).
 # Needs Python for the static server, Node + `npm ci` in e2e/ with
 # `npx playwright install chromium`, and on Windows the .NET SDK from global.json.
-# CI: ci.yml job `e2e` (windows-latest) runs this whole script.
+# CI: ci.yml job `e2e` (windows-2025) runs this whole script.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

@@ -10,7 +10,7 @@
 # ARTIFACTS: Playwright's test results (default: a temp dir).
 # Needs Python for the static server, Node + `npm ci` in e2e/ with
 # `npx playwright install chromium`, and on Windows the .NET SDK from global.json.
-# The committed set comes from .github/workflows/docs-screenshots.yml (windows-latest).
+# The committed set comes from .github/workflows/docs-screenshots.yml (windows-2025).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

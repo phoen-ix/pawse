@@ -47,13 +47,14 @@ jobs:
     # branch, and the feed step's push would land its commits on main.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     outputs:
       new_tag: ${{ steps.bump.outputs.new_tag }}
       new_version: ${{ steps.bump.outputs.new_version }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           fetch-tags: true
@@ -102,7 +103,7 @@ jobs:
             elif grep -qE '^feat(\([^)]+\))?:' <<<"$subjects"; then
               bump=minor
             elif grep -qE '^fix(\([^)]+\))?:' <<<"$subjects"; then
-              bump=patch
+              bump="patch"
             fi
           fi
 
@@ -135,13 +136,14 @@ jobs:
   build:
     needs: version
     if: needs.version.outputs.new_tag != ''
-    runs-on: windows-latest
+    runs-on: windows-2025
+    timeout-minutes: 60
     # contents: write only here - this job creates the tag and the release, and commits
     # the update feed.
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Full history: the update-feed commit at the end rebases onto main.
           fetch-depth: 0
@@ -228,7 +230,7 @@ jobs:
             Set-Content SHA256SUMS.txt
 
       - name: Publish GitHub release
-        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ needs.version.outputs.new_tag }}
           # Pin the new tag to the commit this job checked out and built. Left out, the
@@ -342,11 +344,12 @@ jobs:
   store:
     needs: version
     if: needs.version.outputs.new_tag != ''
-    runs-on: windows-latest
+    runs-on: windows-2025
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
