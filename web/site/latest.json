@@ -1,25 +1,25 @@
 {
-  "version": "0.17.1",
-  "notes": "https://github.com/phoen-ix/pawse/releases/tag/v0.17.1",
+  "version": "0.17.2",
+  "notes": "https://github.com/phoen-ix/pawse/releases/tag/v0.17.2",
   "auto": true,
   "installers": {
     "full": {
-      "url": "https://github.com/phoen-ix/pawse/releases/download/v0.17.1/Pawse-Setup-0.17.1-full.exe",
-      "sha256": "9a4ce3ec7efd946e3e0d87fd2cae351e8f5bfa607dd56ec4ed3d0bdbd466c3ea"
+      "url": "https://github.com/phoen-ix/pawse/releases/download/v0.17.2/Pawse-Setup-0.17.2-full.exe",
+      "sha256": "a9264857c6e59b505451aa311d71aad0cf998fc1fcdf192775e560ebad7874ef"
     },
     "min": {
-      "url": "https://github.com/phoen-ix/pawse/releases/download/v0.17.1/Pawse-Setup-0.17.1-min.exe",
-      "sha256": "ca7590638423986711aae487417a31d19c4d1fdd549240e3397bc4c3cafa3fb3"
+      "url": "https://github.com/phoen-ix/pawse/releases/download/v0.17.2/Pawse-Setup-0.17.2-min.exe",
+      "sha256": "2b9b6e834218da51dd3c8b70089a697fa2ff56b480cba7a99f0303ab734cdb93"
     }
   },
   "portable": {
     "full": {
-      "url": "https://github.com/phoen-ix/pawse/releases/download/v0.17.1/Pawse-0.17.1.zip",
-      "sha256": "626b1f66c43b3a7aa879d10a3e2e02dd3b20210008d910fe8687f3f4e7044624"
+      "url": "https://github.com/phoen-ix/pawse/releases/download/v0.17.2/Pawse-0.17.2.zip",
+      "sha256": "27bc835f152091081f7e7aa1015aa2f180ea984d13004520447c20928b4962b7"
     },
     "min": {
-      "url": "https://github.com/phoen-ix/pawse/releases/download/v0.17.1/Pawse-0.17.1-min.zip",
-      "sha256": "0d17a33ed48eaf46e40ef06e600dde11dae792e50fc4e6e20494287bd8ad1cd9"
+      "url": "https://github.com/phoen-ix/pawse/releases/download/v0.17.2/Pawse-0.17.2-min.zip",
+      "sha256": "567a82cec1f88a956c66b6801df64b7c540c3f8f2a7c6f78afe20bde3c94021e"
     }
   }
 }
