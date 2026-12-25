@@ -74,7 +74,7 @@
   <ItemGroup>
     <!-- WMI, used only for the Keyboard Filter block (browser/calculator/media keys) in
          Core/KeyboardFilterGuard.cs. Windows-only at runtime; restores fine on Linux. -->
-    <PackageReference Include="System.Management" Version="11.0.0" />
+    <PackageReference Include="System.Management" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>
